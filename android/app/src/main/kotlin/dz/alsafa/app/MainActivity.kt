@@ -35,12 +35,12 @@ class MainActivity : FlutterActivity() {
             "sync" -> sync(call)
             "requestNotifications" -> requestNotifications()
             "testNotification" -> Notifications.test(this)
-            "testAdhan" -> AdhanService.play(this, "(تجربة)")
+            "testAdhan" -> AdhanService.play(this, Store.t(this, "(تجربة)", "(test)", "(test)"))
             "stopAdhan" -> AdhanService.stop(this)
             "openExactAlarmSettings" -> openExactAlarmSettings()
             "openAppSettings" -> openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             "nearbyMosques" -> startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode("مسجد"))),
+                Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(Store.t(this, "مسجد", "mosque", "mosquée")))),
             )
             "setAdhan" -> Store.prefs(this).edit()
                 .putString("adhan_uri", "android.resource://$packageName/raw/${call.argument<String>("res")}")
@@ -86,6 +86,7 @@ class MainActivity : FlutterActivity() {
         Store.prefs(this).edit()
             .putString("alarms", JSONArray(list.map { JSONObject(it) }).toString())
             .putBoolean("persistent_enabled", call.argument<Boolean>("persistent") ?: true)
+            .putString("lang", call.argument<String>("lang") ?: "ar")
             .putString("city", call.argument<String>("city") ?: "")
             .putString("dates", JSONObject(call.argument<Map<String, String>>("dates") ?: emptyMap<String, String>()).toString())
             .putBoolean("silent", call.argument<Boolean>("silent") ?: true)
@@ -101,7 +102,7 @@ class MainActivity : FlutterActivity() {
         val lon = call.argument<Double>("lon")
         Thread {
             try {
-                val coder = android.location.Geocoder(this, java.util.Locale("ar"))
+                val coder = android.location.Geocoder(this, java.util.Locale(call.argument<String>("lang") ?: "ar"))
                 val found = if (query != null) coder.getFromLocationName(query, 1)
                 else coder.getFromLocation(lat!!, lon!!, 1)
                 val place = found?.firstOrNull()?.let {

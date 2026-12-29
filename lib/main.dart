@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -24,9 +25,9 @@ class AlSafaApp extends StatelessWidget {
         final seed = Color(settings.seed);
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'الصفى الإسلامي',
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar')],
+          onGenerateTitle: (_) => tr('الصفى الإسلامي'),
+          locale: Locale(lang),
+          supportedLocales: const [Locale('ar'), Locale('en'), Locale('fr')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           themeMode: settings.themeMode,
           builder: (context, child) => MediaQuery(

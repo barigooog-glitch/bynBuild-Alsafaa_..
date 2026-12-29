@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'package:flutter/material.dart';
 
 import 'adhan_page.dart';
@@ -21,7 +22,7 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('حدث خطأ: $e')));
+            .showSnackBar(SnackBar(content: Text(tr('حدث خطأ: {}', e))));
       }
     }
     if (mounted) setState(() {});
@@ -37,7 +38,7 @@ class _SettingsPageState extends State<SettingsPage> {
       _run(() => nativeChannel.invokeMethod<void>(method));
 
   Widget _button(IconData icon, String label, VoidCallback onPressed) =>
-      ListTile(leading: Icon(icon), title: Text(label), onTap: onPressed);
+      ListTile(leading: Icon(icon), title: Text(tr(label)), onTap: onPressed);
 
   Widget _section(IconData icon, String title, List<Widget> children) => Card(
         elevation: 1,
@@ -45,7 +46,7 @@ class _SettingsPageState extends State<SettingsPage> {
         child: ExpansionTile(
           shape: const Border(),
           leading: Icon(icon, color: const Color(0xffc98a1b)),
-          title: Text(title,
+          title: Text(tr(title),
               style: const TextStyle(fontWeight: FontWeight.bold)),
           childrenPadding: const EdgeInsets.all(8),
           children: children,
@@ -76,26 +77,26 @@ class _SettingsPageState extends State<SettingsPage> {
   void _url(String url) => _call('openUrl', {'url': url});
 
   void _mail(String subject) => _url(
-      'mailto:$contactEmail?subject=${Uri.encodeComponent('الصفى: $subject')}');
+      'mailto:$contactEmail?subject=${Uri.encodeComponent('Al-Safa: ${tr(subject)}')}');
 
   void _info(String title, String text) => showDialog<void>(
         context: context,
         builder: (_) =>
-            AlertDialog(title: Text(title), content: Text(text)),
+            AlertDialog(title: Text(tr(title)), content: Text(tr(text))),
       );
 
   Future<void> _confirmReset() async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('استعادة الإعدادات الافتراضية؟'),
+        title: Text(tr('استعادة الإعدادات الافتراضية؟')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(c, false),
-              child: const Text('إلغاء')),
+              child: Text(tr('إلغاء'))),
           FilledButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('تأكيد')),
+              child: Text(tr('تأكيد'))),
         ],
       ),
     );
@@ -106,7 +107,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final next = settings.nextPrayer(DateTime.now());
     return Scaffold(
-      appBar: AppBar(title: const Text('الإعدادات'), centerTitle: true),
+      appBar: AppBar(title: Text(tr('الإعدادات')), centerTitle: true),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -116,12 +117,23 @@ class _SettingsPageState extends State<SettingsPage> {
                 height: 130, fit: BoxFit.cover),
           ),
           const SizedBox(height: 10),
+          _section(Icons.language, 'اللغة', [
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'ar', label: Text('العربية')),
+                ButtonSegment(value: 'en', label: Text('English')),
+                ButtonSegment(value: 'fr', label: Text('Français')),
+              ],
+              selected: {lang},
+              onSelectionChanged: (v) => _change(() => lang = v.first),
+            ),
+          ]),
           _section(Icons.palette, 'المظهر والتصميم', [
           SegmentedButton<ThemeMode>(
-            segments: const [
-              ButtonSegment(value: ThemeMode.system, label: Text('تلقائي')),
-              ButtonSegment(value: ThemeMode.dark, label: Text('ليلي')),
-              ButtonSegment(value: ThemeMode.light, label: Text('نهاري')),
+            segments: [
+              ButtonSegment(value: ThemeMode.system, label: Text(tr('تلقائي'))),
+              ButtonSegment(value: ThemeMode.dark, label: Text(tr('ليلي'))),
+              ButtonSegment(value: ThemeMode.light, label: Text(tr('نهاري'))),
             ],
             selected: {settings.themeMode},
             onSelectionChanged: (v) =>
@@ -141,7 +153,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
             ],
           ),
-          const Text('حجم الخط'),
+          Text(tr('حجم الخط')),
           Slider(
             min: 0.9,
             max: 1.3,
@@ -151,19 +163,19 @@ class _SettingsPageState extends State<SettingsPage> {
             onChangeEnd: (_) => _change(() {}),
           ),
           ]),
-          _section(Icons.location_on, 'الموقع: ${settings.city}', [
+          _section(Icons.location_on, tr('الموقع: {}', tr(settings.city)), [
             _button(Icons.my_location, 'تحديد الموقع تلقائياً',
                 () => _run(settings.locate)),
             TextField(
               textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(
-                  labelText: 'ابحث: البلدية، البلد',
-                  prefixIcon: Icon(Icons.search)),
+              decoration: InputDecoration(
+                  labelText: tr('ابحث: البلدية، البلد'),
+                  prefixIcon: const Icon(Icons.search)),
               onSubmitted: (q) => _run(() => settings.search(q)),
             ),
             for (final c in cities.entries)
               ListTile(
-                title: Text(c.key),
+                title: Text(tr(c.key)),
                 trailing: settings.city == c.key
                     ? const Icon(Icons.push_pin)
                     : null,
@@ -178,15 +190,15 @@ class _SettingsPageState extends State<SettingsPage> {
           ]),
           _section(Icons.volume_up, 'الأذان والإشعارات', [
           SwitchListTile(
-            title: const Text('الإشعار الدائم'),
-            subtitle: const Text('يعرض الصلاة القادمة والعد التنازلي'),
+            title: Text(tr('الإشعار الدائم')),
+            subtitle: Text(tr('يعرض الصلاة القادمة والعد التنازلي')),
             value: settings.persistent,
             onChanged: (v) => _change(() => settings.persistent = v),
           ),
-          const ListTile(title: Text('الأذان التلقائي لكل صلاة')),
+          ListTile(title: Text(tr('الأذان التلقائي لكل صلاة'))),
           for (final p in prayerNames)
             SwitchListTile(
-              title: Text(p),
+              title: Text(tr(p)),
               value: settings.adhan[p]!,
               onChanged: (v) => _change(() => settings.adhan[p] = v),
             ),
@@ -218,9 +230,9 @@ class _SettingsPageState extends State<SettingsPage> {
           _section(Icons.event, 'تقويم Google', [
             _button(
               Icons.add_alarm,
-              'إضافة صلاة ${next.key} القادمة إلى التقويم',
+              tr('إضافة صلاة {} القادمة إلى التقويم', tr(next.key)),
               () => _call('calendar', {
-                'title': 'صلاة ${next.key}',
+                'title': tr('صلاة {}', tr(next.key)),
                 'begin': next.value.millisecondsSinceEpoch,
               }),
             ),
@@ -244,13 +256,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     'مواقيت الصلاة والأذان والقرآن والأذكار.')),
             _button(Icons.star, 'قيّم التطبيق', () => _url(storeUrl)),
             _button(Icons.share, 'شارك التطبيق',
-                () => _call('share', {'text': 'تطبيق الصفى الإسلامي\n$storeUrl'})),
+                () => _call('share', {'text': '${tr('تطبيق الصفى الإسلامي')}\n$storeUrl'})),
             _button(
                 Icons.privacy_tip,
                 'الخصوصية',
                 () => _info('الخصوصية',
                     'إعداداتك وموقعك تُحفظ على هاتفك، ولا يرسلها التطبيق إلى خادم خاص به.')),
-            const ListTile(title: Text('الإصدار $appVersion')),
+            ListTile(title: Text(tr('الإصدار {}', appVersion))),
           ]),
           _button(Icons.restore, 'استعادة الإعدادات الافتراضية', _confirmReset),
         ],

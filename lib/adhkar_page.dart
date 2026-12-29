@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,7 +19,7 @@ class AdhkarPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('الأذكار')),
+        appBar: AppBar(title: Text(tr('الأذكار'))),
         body: FutureBuilder(
           future: rootBundle.loadString('assets/data/adhkar.json'),
           builder: (context, snap) {
@@ -32,7 +33,7 @@ class AdhkarPage extends StatelessWidget {
                 final c = all[i] as Map;
                 return Card(
                   child: ListTile(
-                    title: Text('${c['category']}'),
+                    title: Text(tr('${c['category']}')),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.push(
                       context,
@@ -62,7 +63,7 @@ class _DhikrPageState extends State<DhikrPage> {
   Widget build(BuildContext context) {
     final items = widget.category['array'] as List;
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.category['category']}')),
+      appBar: AppBar(title: Text(tr('${widget.category['category']}'))),
       body: ListView.builder(
         padding: const EdgeInsets.all(12),
         itemCount: items.length,
@@ -80,6 +81,7 @@ class _DhikrPageState extends State<DhikrPage> {
                 padding: const EdgeInsets.all(16),
                 child: Text('${item['text']}\n\n$n / $total',
                     textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
                     style: const TextStyle(fontSize: 20, height: 1.8)),
               ),
             ),

@@ -34,12 +34,12 @@ class AdhanService : Service() {
             android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = Notifications.builder(this, Notifications.ADHAN)
-            .setContentTitle("حان الآن وقت صلاة $name")
-            .setContentText("الصفى الإسلامي")
+            .setContentTitle(Store.prayerTitle(this, name))
+            .setContentText(Store.t(this, "الصفى الإسلامي", "Al-Safa Islamic", "Al-Safa Islamique"))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDeleteIntent(stop)
-            .addAction(android.R.drawable.ic_media_pause, "إيقاف", stop)
+            .addAction(android.R.drawable.ic_media_pause, Store.t(this, "إيقاف", "Stop", "Arrêter"), stop)
             .build()
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK

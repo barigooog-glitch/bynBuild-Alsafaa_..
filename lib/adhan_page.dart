@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'package:flutter/material.dart';
 
 import 'app_settings.dart';
@@ -26,7 +27,7 @@ class _AdhanPageState extends State<AdhanPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('حدث خطأ: $e')));
+            .showSnackBar(SnackBar(content: Text(tr('حدث خطأ: {}', e))));
       }
     }
     if (mounted) setState(() {});
@@ -44,7 +45,7 @@ class _AdhanPageState extends State<AdhanPage> {
   Widget build(BuildContext context) {
     final current = settings.adhanFile ?? sounds.first;
     return Scaffold(
-      appBar: AppBar(title: const Text('أصوات الأذان')),
+      appBar: AppBar(title: Text(tr('أصوات الأذان'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -54,20 +55,20 @@ class _AdhanPageState extends State<AdhanPage> {
                 leading: Icon(current == sounds[i]
                     ? Icons.check_circle
                     : Icons.volume_up),
-                title: Text(sounds[i]),
+                title: Text(tr(sounds[i])),
                 onTap: () => _select(i),
               ),
             ),
           ListTile(
             leading: const Icon(Icons.audio_file),
-            title: const Text('اختيار ملف من الهاتف'),
+            title: Text(tr('اختيار ملف من الهاتف')),
             subtitle:
                 sounds.contains(current) ? null : Text(current),
             onTap: () => _run(settings.pickAdhan),
           ),
           FilledButton.icon(
             icon: const Icon(Icons.stop),
-            label: const Text('إيقاف الأذان'),
+            label: Text(tr('إيقاف الأذان')),
             onPressed: () =>
                 _run(() => nativeChannel.invokeMethod<void>('stopAdhan')),
           ),

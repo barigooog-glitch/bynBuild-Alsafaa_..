@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -33,6 +34,7 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
+    lang = _prefs.getString('lang') ?? 'ar';
     themeMode = ThemeMode.values[_prefs.getInt('themeMode') ??
         (_prefs.getBool('dark') == true ? 2 : 0)];
     seed = _prefs.getInt('seed') ?? 0xffc98a1b;
@@ -53,6 +55,7 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> save() async {
     notifyListeners();
+    await _prefs.setString('lang', lang);
     await _prefs.setInt('themeMode', themeMode.index);
     await _prefs.setInt('seed', seed);
     await _prefs.setDouble('fontScale', fontScale);
@@ -118,7 +121,8 @@ class AppSettings extends ChangeNotifier {
     }
     await nativeChannel.invokeMethod<void>('sync', {
       'alarms': alarms,
-      'city': city,
+      'city': tr(city),
+      'lang': lang,
       'dates': {
         for (var d = 0; d < scheduledDays; d++)
           DateFormat('yyyy-MM-dd', 'en')
@@ -144,7 +148,7 @@ class AppSettings extends ChangeNotifier {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      throw Exception('لم يُمنح إذن الموقع');
+      throw Exception(tr('لم يُمنح إذن الموقع'));
     }
     // إذا كان الموقع مغلقاً يعرض أندرويد نافذة تشغيله من هنا.
     final position = await Geolocator.getCurrentPosition(
@@ -159,7 +163,7 @@ class AppSettings extends ChangeNotifier {
     city = 'موقعي الحالي';
     try {
       final place = await nativeChannel.invokeMapMethod<String, Object>(
-          'geo', {'lat': latitude, 'lon': longitude});
+          'geo', {'lat': latitude, 'lon': longitude, 'lang': lang});
       if (place != null) {
         city = place['name'] as String;
         country = place['code'] as String;
@@ -174,8 +178,8 @@ class AppSettings extends ChangeNotifier {
   /// اختيار يدوي لأي بلدية أو مدينة بالاسم.
   Future<void> search(String query) async {
     final place = await nativeChannel
-        .invokeMapMethod<String, Object>('geo', {'q': query});
-    if (place == null) throw Exception('لم يُعثر على المكان');
+        .invokeMapMethod<String, Object>('geo', {'q': query, 'lang': lang});
+    if (place == null) throw Exception(tr('لم يُعثر على المكان'));
     latitude = place['lat'] as double;
     longitude = place['lon'] as double;
     city = place['name'] as String;

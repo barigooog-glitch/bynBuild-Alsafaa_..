@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -85,7 +86,7 @@ String hijriDate(DateTime date) {
   final dayOfYear = days - start(year);
   final month = math.min(11, (dayOfYear / 29.5).floor());
   final day = dayOfYear - (29.5 * month).ceil() + 1;
-  return '$day ${months[month]} $year';
+  return '$day ${tr(months[month])} $year';
 }
 
 /// زاوية القبلة بالدرجات من الشمال الحقيقي.

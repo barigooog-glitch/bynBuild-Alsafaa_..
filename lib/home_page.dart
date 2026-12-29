@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -55,13 +56,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       await action();
       if (done != null) _message(done);
     } catch (e) {
-      _message('حدث خطأ: $e');
+      _message(tr('حدث خطأ: {}', e));
     }
   }
 
   void _message(String text) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(text))));
   }
 
   void _open(Widget page) => Navigator.push(
@@ -159,7 +160,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 child: Column(
                   children: [
                     Text(
-                      'الصفى الإسلامي',
+                      tr('الصفى الإسلامي'),
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
@@ -168,7 +169,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     ),
                     Text('Al-Safa', style: TextStyle(color: look.ink)),
                     Text(
-                      'بالصلاة .. نرتقي',
+                      tr('بالصلاة .. نرتقي'),
                       style: TextStyle(color: look.ink),
                     ),
                   ],
@@ -189,7 +190,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Widget _round(Look look, IconData icon, String tip, VoidCallback onTap) =>
       IconButton.filled(
-        tooltip: tip,
+        tooltip: tr(tip),
         onPressed: onTap,
         style: IconButton.styleFrom(
           backgroundColor: Look.brown,
@@ -203,7 +204,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           child: Column(
             children: [
               Icon(icon, color: Look.brown, size: 22),
-              Text(label, style: TextStyle(fontSize: 11, color: look.ink)),
+              FittedBox(
+                  child: Text(tr(label),
+                      style: TextStyle(fontSize: 11, color: look.ink))),,
               FittedBox(
                 child: Text(
                   value,
@@ -222,7 +225,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         children: [
           cell(Icons.calendar_month, 'التاريخ الميلادي',
               DateFormat('yyyy-MM-dd', 'en').format(now)),
-          cell(Icons.location_on, 'المدينة', settings.city),
+          cell(Icons.location_on, 'المدينة', tr(settings.city)),
           cell(Icons.nightlight_round, 'التاريخ الهجري', hijriDate(now)),
         ],
       ),
@@ -247,9 +250,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           Expanded(
             child: Column(
               children: [
-                Text('الصلاة القادمة', style: TextStyle(color: look.ink)),
+                Text(tr('الصلاة القادمة'), style: TextStyle(color: look.ink)),
                 Text(
-                  'صلاة $name',
+                  tr('صلاة {}', tr(name)),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
@@ -318,7 +321,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     Icon(icon,
                         color: name == next ? Colors.white : Look.brown),
                     const SizedBox(height: 4),
-                    for (final text in [name, DateFormat('HH:mm').format(time)])
+                    for (final text in [tr(name), DateFormat('HH:mm').format(time)])
                       FittedBox(
                         child: Text(
                           text,
@@ -347,7 +350,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               const SizedBox(width: 6),
               Flexible(
                 child: FittedBox(
-                  child: Text(label, style: TextStyle(color: look.ink)),
+                  child: Text(tr(label), style: TextStyle(color: look.ink)),
                 ),
               ),
             ],
@@ -386,7 +389,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   const SizedBox(height: 4),
                   FittedBox(
                     child: Text(
-                      title,
+                      tr(title),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: look.ink,
@@ -395,7 +398,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   ),
                   FittedBox(
                     child: Text(
-                      subtitle,
+                      tr(subtitle),
                       style: TextStyle(fontSize: 11, color: look.ink),
                     ),
                   ),
@@ -441,7 +444,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('اتجاه القبلة'),
+        title: Text(tr('اتجاه القبلة')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -451,8 +454,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 12),
             Text(
-              '${angle.round()}° من الشمال باتجاه عقارب الساعة.\n'
-              'السهم يفترض أن أعلى الشاشة يشير إلى الشمال.',
+              tr('{}° من الشمال باتجاه عقارب الساعة.\nالسهم يفترض أن أعلى الشاشة يشير إلى الشمال.',
+                  angle.round()),
               textAlign: TextAlign.center,
             ),
           ],
@@ -478,12 +481,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(icon, color: active ? Colors.white : Look.brown),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: active ? Colors.white : look.ink,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tr(label),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: active ? Colors.white : look.ink,
+                      ),
                     ),
                   ),
                 ],

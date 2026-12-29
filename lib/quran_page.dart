@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +8,7 @@ class QuranPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('القرآن الكريم - 60 حزباً')),
+        appBar: AppBar(title: Text(tr('القرآن الكريم - 60 حزباً'))),
         body: FutureBuilder(
           future: rootBundle.loadString('assets/data/quran.json'),
           builder: (context, snap) {
@@ -24,8 +25,8 @@ class QuranPage extends StatelessWidget {
                 final end = i == 59 ? verses.length : starts[i + 1];
                 return ListTile(
                   leading: CircleAvatar(child: Text('${i + 1}')),
-                  title: Text('الحزب ${i + 1}'),
-                  subtitle: Text('${first[0]} - الآية ${first[1]}'),
+                  title: Text(tr('الحزب {}', i + 1)),
+                  subtitle: Text('${first[0]} - ${tr('الآية {}', first[1])}'),
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute<void>(
@@ -48,7 +49,7 @@ class HizbPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('الحزب $number')),
+        appBar: AppBar(title: Text(tr('الحزب {}', number))),
         body: ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: verses.length,
@@ -59,10 +60,12 @@ class HizbPage extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: Text('سورة ${v[0]}',
+                      textDirection: TextDirection.rtl,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               Text('${v[2]} ﴿${v[1]}﴾',
                   textAlign: TextAlign.center,
+                  textDirection: TextDirection.rtl,
                   style: const TextStyle(fontSize: 24, height: 2)),
             ]);
           },
