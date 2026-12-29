@@ -42,6 +42,26 @@ class MainActivity : FlutterActivity() {
             "nearbyMosques" -> startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode("مسجد"))),
             )
+            "openUrl" -> startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(call.argument<String>("url"))),
+            )
+            "share" -> startActivity(
+                Intent.createChooser(
+                    Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, call.argument<String>("text")),
+                    null,
+                ),
+            )
+            "calendar" -> {
+                val begin = call.argument<Number>("begin")!!.toLong()
+                startActivity(
+                    Intent(Intent.ACTION_INSERT)
+                        .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                        .putExtra(android.provider.CalendarContract.Events.TITLE, call.argument<String>("title"))
+                        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+                        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, begin + 15 * 60_000L),
+                )
+            }
             "pickAdhan" -> {
                 pickAdhan(result)
                 return

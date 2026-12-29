@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_links.dart';
 import 'app_settings.dart';
 import 'prayer_calculator.dart';
 
@@ -35,21 +36,51 @@ class _SettingsPageState extends State<SettingsPage> {
       _run(() => nativeChannel.invokeMethod<void>(method));
 
   Widget _button(IconData icon, String label, VoidCallback onPressed) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: OutlinedButton.icon(
-          onPressed: onPressed,
-          icon: Icon(icon),
-          label: Text(label),
+      ListTile(leading: Icon(icon), title: Text(label), onTap: onPressed);
+
+  Widget _section(IconData icon, String title, List<Widget> children) => Card(
+        elevation: 1,
+        margin: const EdgeInsets.only(bottom: 10),
+        child: ExpansionTile(
+          shape: const Border(),
+          leading: Icon(icon, color: const Color(0xffc98a1b)),
+          title: Text(title,
+              style: const TextStyle(fontWeight: FontWeight.bold)),
+          childrenPadding: const EdgeInsets.all(8),
+          children: children,
         ),
       );
 
-  Widget _heading(String text) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Text(
-          text,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-        ),
+  static const cities = {
+    'الجزائر العاصمة': (36.7538, 3.0588),
+    'وهران': (35.6971, -0.6308),
+    'قسنطينة': (36.3650, 6.6147),
+    'عنابة': (36.9000, 7.7667),
+    'البليدة': (36.4700, 2.8300),
+    'تيبازة': (36.5897, 2.4475),
+    'فوكة': (36.6700, 2.7400),
+    'سطيف': (36.1900, 5.4100),
+    'باتنة': (35.5560, 6.1740),
+    'تلمسان': (34.8780, -1.3150),
+    'بجاية': (36.7500, 5.0667),
+    'ورقلة': (31.9500, 5.3333),
+    'غرداية': (32.4900, 3.6700),
+    'أدرار': (27.8700, -0.2900),
+    'تمنراست': (22.7850, 5.5228),
+  };
+
+  Future<void> _call(String method, [Map<String, Object>? args]) =>
+      _run(() => nativeChannel.invokeMethod<void>(method, args));
+
+  void _url(String url) => _call('openUrl', {'url': url});
+
+  void _mail(String subject) => _url(
+      'mailto:$contactEmail?subject=${Uri.encodeComponent('الصفى: $subject')}');
+
+  void _info(String title, String text) => showDialog<void>(
+        context: context,
+        builder: (_) =>
+            AlertDialog(title: Text(title), content: Text(text)),
       );
 
   Future<void> _confirmReset() async {
@@ -72,12 +103,19 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final next = settings.nextPrayer(DateTime.now());
     return Scaffold(
-      appBar: AppBar(title: const Text('الإعدادات')),
+      appBar: AppBar(title: const Text('الإعدادات'), centerTitle: true),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         children: [
-          _heading('المظهر والتصميم'),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Image.asset('assets/images/mosque.jpg',
+                height: 130, fit: BoxFit.cover),
+          ),
+          const SizedBox(height: 10),
+          _section(Icons.palette, 'المظهر والتصميم', [
           SegmentedButton<ThemeMode>(
             segments: const [
               ButtonSegment(value: ThemeMode.system, label: Text('تلقائي')),
@@ -111,7 +149,24 @@ class _SettingsPageState extends State<SettingsPage> {
             onChanged: (v) => setState(() => settings.fontScale = v),
             onChangeEnd: (_) => _change(() {}),
           ),
-          _heading('الصلاة والأذان والإشعارات'),
+          ]),
+          _section(Icons.location_on, 'الموقع: ${settings.city}', [
+            _button(Icons.my_location, 'تحديد الموقع تلقائياً',
+                () => _run(settings.locate)),
+            for (final c in cities.entries)
+              ListTile(
+                title: Text(c.key),
+                trailing: settings.city == c.key
+                    ? const Icon(Icons.push_pin)
+                    : null,
+                onTap: () => _change(() {
+                  settings.city = c.key;
+                  settings.latitude = c.value.$1;
+                  settings.longitude = c.value.$2;
+                }),
+              ),
+          ]),
+          _section(Icons.volume_up, 'الأذان والإشعارات', [
           SwitchListTile(
             title: const Text('الإشعار الدائم'),
             subtitle: const Text('يعرض الصلاة القادمة والعد التنازلي'),
@@ -124,7 +179,7 @@ class _SettingsPageState extends State<SettingsPage> {
             value: settings.silent,
             onChanged: (v) => _change(() => settings.silent = v),
           ),
-          _heading('الأذان التلقائي لكل صلاة'),
+          const ListTile(title: Text('الأذان التلقائي لكل صلاة')),
           for (final p in prayerNames)
             SwitchListTile(
               title: Text(p),
@@ -139,62 +194,59 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _button(Icons.play_arrow, 'تجربة الأذان', () => _native('testAdhan')),
           _button(Icons.stop, 'إيقاف الأذان', () => _native('stopAdhan')),
-          _heading('ضبط المواقيت (بالدقائق)'),
-          for (final p in prayerNames)
-            ListTile(
-              title: Text(p),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.remove),
-                    onPressed: settings.offsets[p]! > -30
-                        ? () => _change(
-                              () => settings.offsets[p] =
-                                  settings.offsets[p]! - 1,
-                            )
-                        : null,
-                  ),
-                  Text(
-                    '${settings.offsets[p]}',
-                    textDirection: TextDirection.ltr,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.add),
-                    onPressed: settings.offsets[p]! < 30
-                        ? () => _change(
-                              () => settings.offsets[p] =
-                                  settings.offsets[p]! + 1,
-                            )
-                        : null,
-                  ),
-                ],
-              ),
+          ]),
+          _section(Icons.tune, 'ضبط المواقيت (بالدقائق)', [
+          ]),
+          _section(Icons.security, 'الأذونات', [
+            _button(Icons.notifications_active, 'اختبار الإشعار',
+                () => _native('testNotification')),
+            _button(Icons.alarm, 'التنبيهات الدقيقة',
+                () => _native('openExactAlarmSettings')),
+            _button(Icons.battery_saver, 'إعدادات التطبيق والبطارية',
+                () => _native('openAppSettings')),
+          ]),
+          _section(Icons.mosque, 'المساجد القريبة', [
+            _button(Icons.map, 'عرض المساجد والاتجاهات في الخرائط',
+                () => _native('nearbyMosques')),
+          ]),
+          _section(Icons.event, 'تقويم Google', [
+            _button(
+              Icons.add_alarm,
+              'إضافة صلاة ${next.key} القادمة إلى التقويم',
+              () => _call('calendar', {
+                'title': 'صلاة ${next.key}',
+                'begin': next.value.millisecondsSinceEpoch,
+              }),
             ),
-          _heading('الأذونات'),
-          _button(
-            Icons.notifications_active_outlined,
-            'اختبار الإشعار',
-            () => _native('testNotification'),
-          ),
-          _button(
-            Icons.alarm,
-            'إعدادات التنبيهات الدقيقة',
-            () => _native('openExactAlarmSettings'),
-          ),
-          _button(
-            Icons.settings,
-            'إعدادات التطبيق والبطارية',
-            () => _native('openAppSettings'),
-          ),
+          ]),
+          if (contactEmail.isNotEmpty)
+            _section(Icons.mail, 'تواصل معنا', [
+              for (final t in ['رسالة', 'الإبلاغ عن خطأ', 'اقتراح ميزة'])
+                _button(Icons.edit, t, () => _mail(t)),
+            ]),
+          if (links.values.any((v) => v.isNotEmpty))
+            _section(Icons.public, 'المواقع الاجتماعية', [
+              for (final l in links.entries)
+                if (l.value.isNotEmpty)
+                  _button(Icons.link, l.key, () => _url(l.value)),
+            ]),
+          _section(Icons.info, 'حول التطبيق', [
+            _button(
+                Icons.info_outline,
+                'حول الصفى',
+                () => _info('الصفى الإسلامي',
+                    'مواقيت الصلاة والأذان والقرآن والأذكار.')),
+            _button(Icons.star, 'قيّم التطبيق', () => _url(storeUrl)),
+            _button(Icons.share, 'شارك التطبيق',
+                () => _call('share', {'text': 'تطبيق الصفى الإسلامي\n$storeUrl'})),
+            _button(
+                Icons.privacy_tip,
+                'الخصوصية',
+                () => _info('الخصوصية',
+                    'إعداداتك وموقعك تُحفظ على هاتفك، ولا يرسلها التطبيق إلى خادم خاص به.')),
+            const ListTile(title: Text('الإصدار $appVersion')),
+          ]),
           _button(Icons.restore, 'استعادة الإعدادات الافتراضية', _confirmReset),
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
-            child: Text(
-              'المواقيت محسوبة فلكياً (فجر 18° وعشاء 17°). قارنها بالرزنامة '
-              'الرسمية لمدينتك واضبط الدقائق عند الحاجة.',
-            ),
-          ),
         ],
       ),
     );
