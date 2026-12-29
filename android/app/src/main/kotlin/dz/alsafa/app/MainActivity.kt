@@ -39,6 +39,9 @@ class MainActivity : FlutterActivity() {
             "stopAdhan" -> AdhanService.stop(this)
             "openExactAlarmSettings" -> openExactAlarmSettings()
             "openAppSettings" -> openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            "nearbyMosques" -> startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode("مسجد"))),
+            )
             "pickAdhan" -> {
                 pickAdhan(result)
                 return
