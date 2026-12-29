@@ -76,6 +76,10 @@ object Notifications {
                 .setShowWhen(true)
                 .setUsesChronometer(true)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) builder.setChronometerCountDown(true)
+            // أحمر في آخر 30 دقيقة (يتحدث كل دقيقة).
+            if (next.time - System.currentTimeMillis() <= 30 * 60_000L) {
+                builder.setColor(0xFFD32F2F.toInt()).setColorized(true)
+            }
         }
         return builder.build()
     }

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,8 +15,9 @@ class AppSettings extends ChangeNotifier {
   static final AppSettings instance = AppSettings._();
 
   late SharedPreferences _prefs;
-  bool dark = false;
-  bool brown = true;
+  ThemeMode themeMode = ThemeMode.system;
+  int seed = 0xffc98a1b;
+  double fontScale = 1;
   bool persistent = true;
   bool silent = true;
   double latitude = 36.7538;
@@ -28,8 +29,10 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
-    dark = _prefs.getBool('dark') ?? false;
-    brown = _prefs.getBool('brown') ?? true;
+    themeMode = ThemeMode.values[_prefs.getInt('themeMode') ??
+        (_prefs.getBool('dark') == true ? 2 : 0)];
+    seed = _prefs.getInt('seed') ?? 0xffc98a1b;
+    fontScale = _prefs.getDouble('fontScale') ?? 1;
     persistent = _prefs.getBool('persistent') ?? true;
     silent = _prefs.getBool('silent') ?? true;
     latitude = _prefs.getDouble('lat') ?? latitude;
@@ -44,8 +47,9 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> save() async {
     notifyListeners();
-    await _prefs.setBool('dark', dark);
-    await _prefs.setBool('brown', brown);
+    await _prefs.setInt('themeMode', themeMode.index);
+    await _prefs.setInt('seed', seed);
+    await _prefs.setDouble('fontScale', fontScale);
     await _prefs.setBool('persistent', persistent);
     await _prefs.setBool('silent', silent);
     await _prefs.setDouble('lat', latitude);
@@ -57,6 +61,20 @@ class AppSettings extends ChangeNotifier {
       await _prefs.setBool('adhan_$p', adhan[p]!);
       await _prefs.setInt('offset_$p', offsets[p]!);
     }
+  }
+
+  Future<void> reset() async {
+    themeMode = ThemeMode.system;
+    seed = 0xffc98a1b;
+    fontScale = 1;
+    persistent = true;
+    silent = true;
+    for (final p in prayerNames) {
+      adhan[p] = true;
+      offsets[p] = 0;
+    }
+    await save();
+    await sync();
   }
 
   Map<String, DateTime> timesFor(DateTime date) =>

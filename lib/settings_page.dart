@@ -52,6 +52,24 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       );
 
+  Future<void> _confirmReset() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('استعادة الإعدادات الافتراضية؟'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('إلغاء')),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('تأكيد')),
+        ],
+      ),
+    );
+    if (ok == true) await _run(settings.reset);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -59,17 +77,41 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SwitchListTile(
-            title: const Text('الوضع المظلم'),
-            value: settings.dark,
-            onChanged: (v) => _change(() => settings.dark = v),
+          _heading('المظهر والتصميم'),
+          SegmentedButton<ThemeMode>(
+            segments: const [
+              ButtonSegment(value: ThemeMode.system, label: Text('تلقائي')),
+              ButtonSegment(value: ThemeMode.dark, label: Text('ليلي')),
+              ButtonSegment(value: ThemeMode.light, label: Text('نهاري')),
+            ],
+            selected: {settings.themeMode},
+            onSelectionChanged: (v) =>
+                _change(() => settings.themeMode = v.first),
           ),
-          SwitchListTile(
-            title: const Text('اللون البني الفاتح'),
-            value: settings.brown,
-            onChanged: (v) => _change(() => settings.brown = v),
+          const SizedBox(height: 12),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              for (final c in [0xffc98a1b, 0xff397c75, 0xff3a6fd8, 0xff9a5f2c])
+                IconButton(
+                  iconSize: 36,
+                  color: Color(c),
+                  icon: Icon(
+                      settings.seed == c ? Icons.check_circle : Icons.circle),
+                  onPressed: () => _change(() => settings.seed = c),
+                ),
+            ],
           ),
-          const Divider(),
+          const Text('حجم الخط'),
+          Slider(
+            min: 0.9,
+            max: 1.3,
+            divisions: 4,
+            value: settings.fontScale,
+            onChanged: (v) => setState(() => settings.fontScale = v),
+            onChangeEnd: (_) => _change(() {}),
+          ),
+          _heading('الصلاة والأذان والإشعارات'),
           SwitchListTile(
             title: const Text('الإشعار الدائم'),
             subtitle: const Text('يعرض الصلاة القادمة والعد التنازلي'),
@@ -145,6 +187,7 @@ class _SettingsPageState extends State<SettingsPage> {
             'إعدادات التطبيق والبطارية',
             () => _native('openAppSettings'),
           ),
+          _button(Icons.restore, 'استعادة الإعدادات الافتراضية', _confirmReset),
           const Padding(
             padding: EdgeInsets.only(top: 12),
             child: Text(

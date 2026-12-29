@@ -21,18 +21,22 @@ class AlSafaApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) {
-        final seed =
-            settings.brown ? const Color(0xff9b7653) : const Color(0xff397c75);
+        final seed = Color(settings.seed);
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'الصفى الإسلامي',
           locale: const Locale('ar'),
           supportedLocales: const [Locale('ar')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          themeMode: settings.dark ? ThemeMode.dark : ThemeMode.light,
+          themeMode: settings.themeMode,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(settings.fontScale)),
+            child: child!,
+          ),
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: seed),
-            scaffoldBackgroundColor: const Color(0xfff8f6f2),
+            scaffoldBackgroundColor: const Color(0xfffff8ea),
           ),
           darkTheme: ThemeData(
             colorScheme: ColorScheme.fromSeed(

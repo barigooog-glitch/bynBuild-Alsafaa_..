@@ -4,7 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import 'adhkar_page.dart';
 import 'app_settings.dart';
+import 'quran_page.dart';
 import 'extras.dart';
 import 'settings_page.dart';
 
@@ -68,7 +70,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void _openSettings() => _open(const SettingsPage());
 
   void _toggleDark() => _run(() async {
-        settings.dark = !settings.dark;
+        settings.themeMode = Theme.of(context).brightness == Brightness.dark
+            ? ThemeMode.light
+            : ThemeMode.dark;
         await settings.save();
       });
 
@@ -255,7 +259,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
                   decoration: BoxDecoration(
-                    gradient: Look.gradient,
+                    color: remaining.inMinutes < 30 ? Colors.red.shade700 : null,
+                    gradient: remaining.inMinutes < 30 ? null : Look.gradient,
                     borderRadius: BorderRadius.circular(30),
                   ),
                   child: FittedBox(
@@ -412,8 +417,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             }),
             tile('الأذكار', 'طمأنينة قلبك', picture('tasbih'),
                 () => _open(const AdhkarPage())),
-            tile('القرآن الكريم', 'قريباً', picture('quran'),
-                () => _message('قسم القرآن الكريم قيد الإعداد')),
+            tile('القرآن الكريم', '60 حزباً', picture('quran'),
+                () => _open(const QuranPage())),
           ],
         ),
         Row(
