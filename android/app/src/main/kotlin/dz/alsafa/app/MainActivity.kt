@@ -42,6 +42,9 @@ class MainActivity : FlutterActivity() {
             "nearbyMosques" -> startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode("مسجد"))),
             )
+            "setAdhan" -> Store.prefs(this).edit()
+                .putString("adhan_uri", "android.resource://$packageName/raw/${call.argument<String>("res")}")
+                .apply()
             "openUrl" -> startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(call.argument<String>("url"))),
             )

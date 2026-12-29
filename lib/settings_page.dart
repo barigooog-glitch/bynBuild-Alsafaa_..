@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'adhan_page.dart';
 import 'app_links.dart';
 import 'app_settings.dart';
 import 'prayer_calculator.dart';
@@ -173,12 +174,6 @@ class _SettingsPageState extends State<SettingsPage> {
             value: settings.persistent,
             onChanged: (v) => _change(() => settings.persistent = v),
           ),
-          SwitchListTile(
-            title: const Text('إشعارات الصلاة بدون صوت'),
-            subtitle: const Text('للصلوات التي أُوقف أذانها'),
-            value: settings.silent,
-            onChanged: (v) => _change(() => settings.silent = v),
-          ),
           const ListTile(title: Text('الأذان التلقائي لكل صلاة')),
           for (final p in prayerNames)
             SwitchListTile(
@@ -186,11 +181,13 @@ class _SettingsPageState extends State<SettingsPage> {
               value: settings.adhan[p]!,
               onChanged: (v) => _change(() => settings.adhan[p] = v),
             ),
-          ListTile(
-            leading: const Icon(Icons.audio_file_outlined),
-            title: const Text('اختيار صوت الأذان من الهاتف'),
-            subtitle: Text(settings.adhanFile ?? 'لم يُختر: صوت المنبه الافتراضي'),
-            onTap: () => _run(settings.pickAdhan),
+          _button(
+            Icons.library_music,
+            'أصوات الأذان',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const AdhanPage()),
+            ),
           ),
           _button(Icons.play_arrow, 'تجربة الأذان', () => _native('testAdhan')),
           _button(Icons.stop, 'إيقاف الأذان', () => _native('stopAdhan')),

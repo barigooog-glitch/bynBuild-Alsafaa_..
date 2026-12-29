@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -55,11 +54,10 @@ class AdhanService : Service() {
     private fun play() {
         release()
         val chosen = Store.prefs(this).getString("adhan_uri", null)?.let(Uri::parse)
-        val bundled = resources.getIdentifier("adhan", "raw", packageName)
+        val bundled = resources.getIdentifier("adhan_1", "raw", packageName)
         val sources = listOfNotNull(
             chosen,
             if (bundled != 0) Uri.parse("android.resource://$packageName/$bundled") else null,
-            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
         )
         // إذا تعذر فتح ملف (حُذف مثلاً) ننتقل إلى المصدر التالي.
         player = sources.firstNotNullOfOrNull { create(it) }

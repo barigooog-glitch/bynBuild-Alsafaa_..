@@ -12,7 +12,6 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val late = System.currentTimeMillis() - time
         if (time != prefs.getLong("last_fired", 0L)) {
             prefs.edit().putLong("last_fired", time).apply()
-            val silent = prefs.getBoolean("silent", true)
             // لا نؤذّن إذا تأخر المنبه كثيراً (الهاتف كان مغلقاً مثلاً).
             if (late < 15 * 60_000L && intent.getBooleanExtra("adhan", true)) {
                 try {
@@ -22,7 +21,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                     Notifications.prayer(context, name, false)
                 }
             } else {
-                Notifications.prayer(context, name, silent)
+                Notifications.prayer(context, name, true)
             }
         }
         PrayerScheduler.scheduleNext(context)

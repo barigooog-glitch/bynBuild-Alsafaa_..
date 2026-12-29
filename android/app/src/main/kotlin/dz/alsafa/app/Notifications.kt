@@ -20,7 +20,7 @@ object Notifications {
 
     const val PERSISTENT = "alsafa_persistent"
     const val ADHAN = "alsafa_adhan_playback"
-    const val PRAYER_SOUND = "alsafa_prayer_sound"
+    const val PRAYER_SOUND = "alsafa_prayer_adhan"
     const val PRAYER_SILENT = "alsafa_prayer_silent"
     private const val TEST = "alsafa_test"
 
@@ -37,9 +37,16 @@ object Notifications {
         channel(PERSISTENT, "الإشعار الدائم", NotificationManager.IMPORTANCE_LOW, true)
         // صوت الأذان يشغّله AdhanService، لذا القناة نفسها صامتة.
         channel(ADHAN, "الأذان", NotificationManager.IMPORTANCE_HIGH, true)
-        channel(PRAYER_SOUND, "تنبيهات الصلاة", NotificationManager.IMPORTANCE_HIGH, false)
+        manager(context).deleteNotificationChannel("alsafa_prayer_sound")
+        val adhan = NotificationChannel(PRAYER_SOUND, "تنبيهات الصلاة بالأذان", NotificationManager.IMPORTANCE_HIGH)
+        adhan.setSound(
+            android.net.Uri.parse("android.resource://${context.packageName}/raw/adhan_1"),
+            android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ALARM).build(),
+        )
+        manager(context).createNotificationChannel(adhan)
         channel(PRAYER_SILENT, "تنبيهات الصلاة الصامتة", NotificationManager.IMPORTANCE_DEFAULT, true)
-        channel(TEST, "اختبار الصفى", NotificationManager.IMPORTANCE_DEFAULT, false)
+        channel(TEST, "اختبار الصفى", NotificationManager.IMPORTANCE_DEFAULT, true)
     }
 
     fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import 'adhan_page.dart';
 import 'adhkar_page.dart';
 import 'app_settings.dart';
 import 'quran_page.dart';
@@ -502,7 +503,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           child: Row(
             children: [
               item(Icons.mosque, 'الصلوات', toTop),
-              item(Icons.volume_up, 'الأذان', _openSettings),
+              item(Icons.volume_up, 'أصوات الأذان', () => _open(const AdhanPage())),
               item(Icons.home, 'الرئيسية', toTop, active: true),
               item(Icons.settings, 'الإعدادات', _openSettings),
               item(Icons.auto_awesome, 'الأذكار',
