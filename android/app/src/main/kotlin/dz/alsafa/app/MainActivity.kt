@@ -1,0 +1,130 @@
+package dz.alsafa.app
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.OpenableColumns
+import android.provider.Settings
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import org.json.JSONArray
+import org.json.JSONObject
+
+class MainActivity : FlutterActivity() {
+    private var pickResult: MethodChannel.Result? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dz.alsafa.app/background")
+            .setMethodCallHandler { call, result ->
+                try {
+                    handle(call, result)
+                } catch (e: Exception) {
+                    result.error("NATIVE", e.message, null)
+                }
+            }
+    }
+
+    private fun handle(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "sync" -> sync(call)
+            "requestNotifications" -> requestNotifications()
+            "testNotification" -> Notifications.test(this)
+            "testAdhan" -> AdhanService.play(this, "(تجربة)")
+            "stopAdhan" -> AdhanService.stop(this)
+            "openExactAlarmSettings" -> openExactAlarmSettings()
+            "openAppSettings" -> openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            "pickAdhan" -> {
+                pickAdhan(result)
+                return
+            }
+            else -> {
+                result.notImplemented()
+                return
+            }
+        }
+        result.success(null)
+    }
+
+    private fun sync(call: MethodCall) {
+        val list = call.argument<List<Map<String, Any>>>("alarms") ?: emptyList()
+        Store.prefs(this).edit()
+            .putString("alarms", JSONArray(list.map { JSONObject(it) }).toString())
+            .putBoolean("persistent_enabled", call.argument<Boolean>("persistent") ?: true)
+            .putBoolean("silent", call.argument<Boolean>("silent") ?: true)
+            .apply()
+        PrayerScheduler.scheduleNext(this)
+        PrayerForegroundService.apply(this)
+    }
+
+    private fun requestNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
+        }
+    }
+
+    private fun openSettings(action: String) {
+        startActivity(Intent(action, Uri.parse("package:$packageName")))
+    }
+
+    private fun openExactAlarmSettings() {
+        // منذ أندرويد 13 يُمنح الإذن تلقائياً عبر USE_EXACT_ALARM.
+        val needsScreen = Build.VERSION.SDK_INT == Build.VERSION_CODES.S ||
+            Build.VERSION.SDK_INT == Build.VERSION_CODES.S_V2
+        openSettings(
+            if (needsScreen) Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
+            else Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        )
+    }
+
+    private fun pickAdhan(result: MethodChannel.Result) {
+        if (pickResult != null) {
+            result.success(null)
+            return
+        }
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("audio/*")
+        startActivityForResult(intent, PICK_REQUEST)
+        pickResult = result
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != PICK_REQUEST) {
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val result = pickResult ?: return
+        pickResult = null
+        val uri = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null) {
+            result.success(null)
+            return
+        }
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            Store.prefs(this).edit().putString("adhan_uri", uri.toString()).apply()
+            result.success(displayName(uri))
+        } catch (e: SecurityException) {
+            result.error("AUDIO", e.message, null)
+        }
+    }
+
+    private fun displayName(uri: Uri): String =
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        } ?: "ملف صوتي"
+
+    private companion object {
+        const val NOTIFICATION_REQUEST = 10
+        const val PICK_REQUEST = 11
+    }
+}
