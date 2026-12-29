@@ -20,6 +20,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        io.flutter.plugin.common.EventChannel(flutterEngine.dartExecutor.binaryMessenger, "dz.alsafa.app/compass")
+            .setStreamHandler(Compass(this))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dz.alsafa.app/background")
             .setMethodCallHandler { call, result ->
                 try {

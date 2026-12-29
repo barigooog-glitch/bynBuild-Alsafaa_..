@@ -1,6 +1,5 @@
 import 'l10n.dart';
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -8,6 +7,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'adhan_page.dart';
 import 'adhkar_page.dart';
 import 'app_settings.dart';
+import 'qibla_page.dart';
 import 'quran_page.dart';
 import 'extras.dart';
 import 'settings_page.dart';
@@ -432,35 +432,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 _toggleDark),
             tile('الإشعارات', 'تنبيهات ذكية', icon(Icons.notifications),
                 _openSettings),
-            tile('اتجاه القبلة', 'من موقعك', icon(Icons.explore), _showQibla),
+            tile('اتجاه القبلة', 'من موقعك', icon(Icons.explore),
+                () => _open(const QiblaPage())),
           ],
         ),
       ],
-    );
-  }
-
-  void _showQibla() {
-    final angle = qiblaBearing(settings.latitude, settings.longitude);
-    showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(tr('اتجاه القبلة')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Transform.rotate(
-              angle: angle * math.pi / 180,
-              child: const Icon(Icons.navigation, size: 90, color: Look.brown),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              tr('{}° من الشمال باتجاه عقارب الساعة.\nالسهم يفترض أن أعلى الشاشة يشير إلى الشمال.',
-                  angle.round()),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
     );
   }
 
