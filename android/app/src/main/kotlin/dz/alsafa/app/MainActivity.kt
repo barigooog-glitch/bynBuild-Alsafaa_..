@@ -82,6 +82,8 @@ class MainActivity : FlutterActivity() {
         Store.prefs(this).edit()
             .putString("alarms", JSONArray(list.map { JSONObject(it) }).toString())
             .putBoolean("persistent_enabled", call.argument<Boolean>("persistent") ?: true)
+            .putString("city", call.argument<String>("city") ?: "")
+            .putString("dates", JSONObject(call.argument<Map<String, String>>("dates") ?: emptyMap<String, String>()).toString())
             .putBoolean("silent", call.argument<Boolean>("silent") ?: true)
             .apply()
         PrayerScheduler.scheduleNext(this)

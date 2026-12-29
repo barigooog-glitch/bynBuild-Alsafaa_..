@@ -7,6 +7,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -59,9 +62,14 @@ object Notifications {
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentIntent(openApp(context))
 
+    /** مدة اللون الأحمر قبل الصلاة وبعدها. */
+    const val WINDOW = 20 * 60_000L
+
     fun persistent(context: Context): Notification {
         createChannels(context)
-        val next = Store.next(context, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        // الصلاة التي دخل وقتها منذ أقل من 20 دقيقة، وإلا القادمة.
+        val shown = Store.next(context, now - WINDOW)
         val dismissed = PendingIntent.getBroadcast(
             context, 1,
             Intent(context, BootReceiver::class.java).setAction(BootReceiver.ACTION_RESTORE),
@@ -70,25 +78,36 @@ object Notifications {
         val builder = builder(context, PERSISTENT)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setShowWhen(false)
             .setDeleteIntent(dismissed)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-        if (next == null) {
-            builder.setContentTitle("الصفى الإسلامي").setContentText("افتح التطبيق لتحديث المواقيت")
-        } else {
-            val clock = SimpleDateFormat("HH:mm", Locale.US).format(Date(next.time))
-            builder.setContentTitle("الصلاة القادمة: ${next.name}")
-                .setContentText("على الساعة $clock")
-                .setWhen(next.time)
-                .setShowWhen(true)
-                .setUsesChronometer(true)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) builder.setChronometerCountDown(true)
-            // أحمر في آخر 30 دقيقة (يتحدث كل دقيقة).
-            if (next.time - System.currentTimeMillis() <= 30 * 60_000L) {
-                builder.setColor(0xFFD32F2F.toInt()).setColorized(true)
-            }
+        if (shown == null) {
+            return builder.setContentTitle("الصفى الإسلامي")
+                .setContentText("افتح التطبيق لتحديث المواقيت").build()
         }
-        return builder.build()
+        val date = Date(shown.time)
+        val half = java.util.Calendar.getInstance().apply { time = date }.get(java.util.Calendar.AM_PM)
+        val clock = SimpleDateFormat("hh:mm", Locale.US).format(date) +
+            if (half == java.util.Calendar.AM) " ص" else " م"
+        val header = listOf(Store.hijri(context, now), Store.prefs(context).getString("city", "") ?: "")
+            .filter { it.isNotEmpty() }.joinToString("  |  ")
+        val after = shown.time <= now
+        val red = after || shown.time - now <= WINDOW
+        val id = if (red) R.id.red else R.id.normal
+        val views = RemoteViews(context.packageName, R.layout.notification_prayer)
+        views.setTextViewText(R.id.header, header)
+        views.setTextViewText(R.id.prayer, "${shown.name}، $clock")
+        views.setViewVisibility(R.id.red, if (red) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.normal, if (red) View.GONE else View.VISIBLE)
+        views.setChronometer(
+            id, SystemClock.elapsedRealtime() + shown.time - now, if (after) "+ %s" else "- %s", true,
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) views.setChronometerCountDown(id, !after)
+        return builder.setContentTitle(header).setContentText("${shown.name}، $clock")
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(views)
+            .build()
     }
 
     fun refreshPersistent(context: Context) {

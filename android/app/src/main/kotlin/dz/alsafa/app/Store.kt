@@ -21,6 +21,11 @@ object Store {
         }
     }
 
+    fun hijri(context: Context, now: Long): String {
+        val key = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(now))
+        return org.json.JSONObject(prefs(context).getString("dates", "{}") ?: "{}").optString(key)
+    }
+
     fun next(context: Context, after: Long): Prayer? =
         alarms(context).firstOrNull { it.time > after }
 }

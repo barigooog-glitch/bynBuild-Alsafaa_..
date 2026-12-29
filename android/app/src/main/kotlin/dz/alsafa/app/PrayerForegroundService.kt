@@ -16,8 +16,16 @@ class PrayerForegroundService : Service() {
     private val update = object : Runnable {
         override fun run() {
             Notifications.refreshPersistent(this@PrayerForegroundService)
-            handler.postDelayed(this, 60_000L)
+            handler.postDelayed(this, nextDelay())
         }
+    }
+
+    private fun nextDelay(): Long {
+        val now = System.currentTimeMillis()
+        val w = Notifications.WINDOW
+        val time = Store.next(this, now - w)?.time ?: return 60_000L
+        val change = listOf(time - w, time, time + w).firstOrNull { it > now } ?: return 60_000L
+        return (change - now + 500L).coerceAtMost(60_000L)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -30,7 +38,7 @@ class PrayerForegroundService : Service() {
             this, Notifications.PERSISTENT_ID, Notifications.persistent(this), type,
         )
         handler.removeCallbacks(update)
-        handler.postDelayed(update, 60_000L)
+        handler.postDelayed(update, nextDelay())
         return START_STICKY
     }
 

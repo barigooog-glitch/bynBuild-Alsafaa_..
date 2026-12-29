@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'extras.dart';
 import 'prayer_calculator.dart';
 
 const nativeChannel = MethodChannel('dz.alsafa.app/background');
@@ -98,7 +100,7 @@ class AppSettings extends ChangeNotifier {
     for (var d = 0; d < scheduledDays; d++) {
       final date = DateTime(now.year, now.month, now.day + d);
       for (final entry in timesFor(date).entries) {
-        if (entry.value.isAfter(now)) {
+        if (entry.value.isAfter(now.subtract(const Duration(minutes: 20)))) {
           alarms.add({
             'name': entry.key,
             'time': entry.value.millisecondsSinceEpoch,
@@ -109,6 +111,13 @@ class AppSettings extends ChangeNotifier {
     }
     await nativeChannel.invokeMethod<void>('sync', {
       'alarms': alarms,
+      'city': city,
+      'dates': {
+        for (var d = 0; d < scheduledDays; d++)
+          DateFormat('yyyy-MM-dd', 'en')
+                  .format(DateTime(now.year, now.month, now.day + d)):
+              hijriDate(DateTime(now.year, now.month, now.day + d)),
+      },
       'persistent': persistent,
       'silent': silent,
     });
