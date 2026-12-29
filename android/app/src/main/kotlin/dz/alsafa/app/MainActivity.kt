@@ -108,7 +108,7 @@ class MainActivity : FlutterActivity() {
                 val place = found?.firstOrNull()?.let {
                     val town = it.locality ?: it.subAdminArea ?: it.adminArea
                     mapOf(
-                        "name" to listOfNotNull(town, it.countryName).joinToString("، "),
+                        "name" to listOfNotNull(town, it.countryName).joinToString(if ((call.argument<String>("lang") ?: "ar") == "ar") "، " else ", "),
                         "code" to (it.countryCode ?: ""),
                         "lat" to it.latitude,
                         "lon" to it.longitude,
@@ -180,7 +180,7 @@ class MainActivity : FlutterActivity() {
     private fun displayName(uri: Uri): String =
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
-        } ?: "ملف صوتي"
+        } ?: Store.t(this, "ملف صوتي", "Audio file", "Fichier audio")
 
     private companion object {
         const val NOTIFICATION_REQUEST = 10

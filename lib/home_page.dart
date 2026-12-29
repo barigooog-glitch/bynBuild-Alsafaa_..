@@ -206,7 +206,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               Icon(icon, color: Look.brown, size: 22),
               FittedBox(
                   child: Text(tr(label),
-                      style: TextStyle(fontSize: 11, color: look.ink))),,
+                      style: TextStyle(fontSize: 11, color: look.ink))),
               FittedBox(
                 child: Text(
                   value,

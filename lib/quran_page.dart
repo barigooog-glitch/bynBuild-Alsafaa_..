@@ -59,8 +59,7 @@ class HizbPage extends StatelessWidget {
               if (v[1] == 1 || i == 0)
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: Text('سورة ${v[0]}',
-                      textDirection: TextDirection.rtl,
+                  child: Text(tr('سورة {}', v[0]),
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               Text('${v[2]} ﴿${v[1]}﴾',

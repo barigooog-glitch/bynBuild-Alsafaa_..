@@ -214,6 +214,35 @@ class _SettingsPageState extends State<SettingsPage> {
           _button(Icons.stop, 'إيقاف الأذان', () => _native('stopAdhan')),
           ]),
           _section(Icons.tune, 'ضبط المواقيت (بالدقائق)', [
+            for (final p in prayerNames)
+              ListTile(
+                title: Text(tr(p)),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.remove),
+                      onPressed: settings.offsets[p]! <= -30
+                          ? null
+                          : () => _change(() =>
+                              settings.offsets[p] = settings.offsets[p]! - 1),
+                    ),
+                    SizedBox(
+                      width: 36,
+                      child: Text('${settings.offsets[p]}',
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.ltr),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.add),
+                      onPressed: settings.offsets[p]! >= 30
+                          ? null
+                          : () => _change(() =>
+                              settings.offsets[p] = settings.offsets[p]! + 1),
+                    ),
+                  ],
+                ),
+              ),
           ]),
           _section(Icons.security, 'الأذونات', [
             _button(Icons.notifications_active, 'اختبار الإشعار',

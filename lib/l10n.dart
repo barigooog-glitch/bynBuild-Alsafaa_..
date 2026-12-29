@@ -1,8 +1,10 @@
+import 'l10n_adhkar.dart';
+
 /// اللغة الحالية: ar أو en أو fr. النص العربي هو مفتاح الترجمة.
 String lang = 'ar';
 
 String tr(String key, [Object? arg]) {
-  final row = _t[key];
+  final row = _t[key] ?? adhkarTitles[key];
   final text = row == null || lang == 'ar' ? key : row[lang == 'en' ? 0 : 1];
   return arg == null ? text : text.replaceFirst('{}', '$arg');
 }
@@ -98,6 +100,7 @@ const _t = <String, List<String>>{
   'أذان إضافي': ['Extra adhan', 'Adhan supplémentaire'],
   'القرآن الكريم - 60 حزباً': ['Holy Quran - 60 hizbs', 'Saint Coran - 60 hizbs'],
   'الحزب {}': ['Hizb {}', 'Hizb {}'],
+  'سورة {}': ['Surah {}', 'Sourate {}'],
   'الآية {}': ['Verse {}', 'Verset {}'],
   'التسبيح': ['Tasbih', 'Tasbih'],
   'لم يُمنح إذن الموقع': ['Location permission denied', 'Autorisation de localisation refusée'],
