@@ -100,3 +100,32 @@ double qiblaBearing(double lat, double lon) {
   return (math.atan2(y, x) / rad + 360) % 360;
 }
 
+
+/// توهج ذهبي خفيف لأيقونات الشاشة الرئيسية.
+const iconGlow = [
+  Shadow(color: Color(0xccffc247), blurRadius: 10),
+  Shadow(color: Color(0x66ffd978), blurRadius: 20),
+];
+
+/// حلقة مضيئة تحيط بأيقونة أو صورة في شبكة الأقسام.
+class GlowBadge extends StatelessWidget {
+  const GlowBadge({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 56,
+        height: 56,
+        padding: const EdgeInsets.all(5),
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+              colors: [Color(0xffffedbd), Color(0xffe0a13a)]),
+          boxShadow: [
+            BoxShadow(
+                color: Color(0x99ffc247), blurRadius: 14, spreadRadius: 1),
+          ],
+        ),
+        child: ClipOval(child: Center(child: child)),
+      );
+}

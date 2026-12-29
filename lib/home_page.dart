@@ -196,14 +196,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           backgroundColor: Look.brown,
           foregroundColor: Colors.white,
         ),
-        icon: Icon(icon),
+        icon: Icon(icon, shadows: iconGlow),
       );
 
   Widget _dateBar(Look look, DateTime now) {
     Widget cell(IconData icon, String label, String value) => Expanded(
           child: Column(
             children: [
-              Icon(icon, color: Look.brown, size: 22),
+              Icon(icon, color: Look.brown, size: 22, shadows: iconGlow),
               FittedBox(
                   child: Text(tr(label),
                       style: TextStyle(fontSize: 11, color: look.ink))),
@@ -319,7 +319,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 child: Column(
                   children: [
                     Icon(icon,
-                        color: name == next ? Colors.white : Look.brown),
+                        color: name == next ? Colors.white : Look.brown,
+                        shadows: iconGlow),
                     const SizedBox(height: 4),
                     for (final text in [tr(name), DateFormat('HH:mm').format(time)])
                       FittedBox(
@@ -346,7 +347,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: Look.brown, size: 20),
+              Icon(icon, color: Look.brown, size: 20, shadows: iconGlow),
               const SizedBox(width: 6),
               Flexible(
                 child: FittedBox(
@@ -385,7 +386,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               onTap: onTap,
               child: Column(
                 children: [
-                  SizedBox(height: 46, child: Center(child: art)),
+                  SizedBox(height: 64, child: Center(child: GlowBadge(child: art))),
                   const SizedBox(height: 4),
                   FittedBox(
                     child: Text(
@@ -407,10 +408,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
           ),
         );
-    Widget icon(IconData data) => Icon(data, size: 40, color: Look.brown);
+    Widget icon(IconData data) => Icon(data, size: 32, color: const Color(0xff6b3a17));
     Widget picture(String file) => ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Image.asset('assets/images/$file.jpg'),
+          borderRadius: BorderRadius.circular(30),
+          child: Image.asset('assets/images/$file.jpg',
+              width: 46, height: 46, fit: BoxFit.cover),
         );
 
     return Column(
@@ -456,7 +458,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, color: active ? Colors.white : Look.brown),
+                  Icon(icon,
+                      color: active ? Colors.white : Look.brown,
+                      shadows: iconGlow),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
