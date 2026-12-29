@@ -6,7 +6,11 @@ import '../app_settings.dart';
 import '../l10n.dart';
 import 'data.dart';
 
+const warshReciter = 'abdelaziz_sheim_warsh';
+
 const reciters = {
+  warshReciter: 'عبد العزيز سحيم (ورش)',
+  'ahmed_ibn_ali_al_ajamy_128kbps': 'أحمد بن علي العجمي',
   'Alafasy_128kbps': 'مشاري العفاسي',
   'Husary_128kbps': 'محمود خليل الحصري',
   'Minshawy_Murattal_128kbps': 'محمد صديق المنشاوي',
@@ -171,6 +175,8 @@ class _ReaderPageState extends State<ReaderPage> {
                         store.reciter = v!;
                         refresh(() {});
                       }),
+                  if (store.reciter == warshReciter)
+                    Text(tr('تلاوة برواية ورش تبدأ من أول السورة، والنص المعروض برواية حفص.')),
                   ListTile(
                       leading: const Icon(Icons.download),
                       title: Text(tr('تحميل تلاوة السورة الحالية')),

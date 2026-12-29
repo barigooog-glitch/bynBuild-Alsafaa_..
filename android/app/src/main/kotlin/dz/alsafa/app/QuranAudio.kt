@@ -16,8 +16,17 @@ object QuranAudio {
     private var focus: AudioManager.OnAudioFocusChangeListener? = null
     private var manager: AudioManager? = null
 
-    private fun name(surah: Int, ayah: Int) = String.format(Locale.US, "%03d%03d.mp3", surah, ayah)
-    private fun remote(reciter: String, file: String) = "https://everyayah.com/data/$reciter/$file"
+    /** قراء تتوفر تلاوتهم ملفاً واحداً لكل سورة (mp3quran.net). */
+    private val wholeSurah = mapOf(
+        "abdelaziz_sheim_warsh" to "https://cdn.mp3quran.net/download/audio/abdelaziz-sheim/r1/",
+    )
+
+    private fun name(reciter: String, surah: Int, ayah: Int) =
+        if (reciter in wholeSurah) String.format(Locale.US, "%03d.mp3", surah)
+        else String.format(Locale.US, "%03d%03d.mp3", surah, ayah)
+
+    private fun remote(reciter: String, file: String) =
+        (wholeSurah[reciter] ?: "https://everyayah.com/data/$reciter/") + file
     private fun local(context: Context, reciter: String, file: String) =
         File(context.filesDir, "quran/$reciter/$file")
 
@@ -29,7 +38,8 @@ object QuranAudio {
         audio.requestAudioFocus(listener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
         manager = audio
         focus = listener
-        next(context.applicationContext, reciter, surah, from, to)
+        val whole = reciter in wholeSurah
+        next(context.applicationContext, reciter, surah, if (whole) 1 else from, if (whole) 1 else to)
     }
 
     private fun next(context: Context, reciter: String, surah: Int, ayah: Int, to: Int) {
@@ -39,7 +49,7 @@ object QuranAudio {
             stop()
             return
         }
-        val file = name(surah, ayah)
+        val file = name(reciter, surah, ayah)
         val saved = local(context, reciter, file)
         val current = MediaPlayer()
         player = current
@@ -72,8 +82,8 @@ object QuranAudio {
 
     /** يُستدعى خارج الخيط الرئيسي. الملف الناقص لا يُحفظ باسمه النهائي. */
     fun download(context: Context, reciter: String, surah: Int, to: Int) {
-        for (ayah in 1..to) {
-            val file = name(surah, ayah)
+        for (ayah in 1..(if (reciter in wholeSurah) 1 else to)) {
+            val file = name(reciter, surah, ayah)
             val target = local(context, reciter, file)
             if (target.exists()) continue
             target.parentFile?.mkdirs()

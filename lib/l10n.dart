@@ -120,6 +120,7 @@ const _t = <String, List<String>>{
   'إيقاف': ['Stop', 'Arrêter'],
   'تحميل تلاوة السورة الحالية': ['Download this surah’s recitation', 'Télécharger la récitation de la sourate'],
   'اكتمل التحميل': ['Download complete', 'Téléchargement terminé'],
+  'تلاوة برواية ورش تبدأ من أول السورة، والنص المعروض برواية حفص.': ['Warsh recitation starts at the beginning of the surah; the text shown is Hafs.', 'La récitation Warsh commence au début de la sourate ; le texte affiché est Hafs.'],
   'سورة {}': ['Surah {}', 'Sourate {}'],
   'الآية {}': ['Verse {}', 'Verset {}'],
   'التسبيح': ['Tasbih', 'Tasbih'],
