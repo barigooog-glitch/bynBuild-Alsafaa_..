@@ -53,6 +53,7 @@ class AdhanService : Service() {
 
     private fun play() {
         release()
+        QuranAudio.stop()
         val chosen = Store.prefs(this).getString("adhan_uri", null)?.let(Uri::parse)
         val bundled = resources.getIdentifier("adhan_1", "raw", packageName)
         val sources = listOfNotNull(

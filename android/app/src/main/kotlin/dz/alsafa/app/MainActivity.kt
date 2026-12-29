@@ -69,6 +69,26 @@ class MainActivity : FlutterActivity() {
                         .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, begin + 15 * 60_000L),
                 )
             }
+            "quranPlay" -> {
+                AdhanService.stop(this)
+                QuranAudio.play(this, call.argument<String>("reciter")!!, call.argument<Int>("surah")!!,
+                    call.argument<Int>("from")!!, call.argument<Int>("to")!!)
+            }
+            "quranStop" -> QuranAudio.stop()
+            "quranDownload" -> {
+                val reciter = call.argument<String>("reciter")!!
+                val surah = call.argument<Int>("surah")!!
+                val to = call.argument<Int>("to")!!
+                Thread {
+                    try {
+                        QuranAudio.download(applicationContext, reciter, surah, to)
+                        runOnUiThread { result.success(null) }
+                    } catch (e: Exception) {
+                        runOnUiThread { result.error("AUDIO", e.message, null) }
+                    }
+                }.start()
+                return
+            }
             "pickAdhan" -> {
                 pickAdhan(result)
                 return
