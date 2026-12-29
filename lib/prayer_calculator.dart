@@ -11,6 +11,7 @@ class PrayerCalculator {
     double lon,
     DateTime date, {
     Map<String, int> offsets = const {},
+    String country = 'DZ',
   }) {
     final day = DateTime.utc(date.year, date.month, date.day);
     final n = day.difference(DateTime.utc(date.year)).inDays + 1;
@@ -40,12 +41,21 @@ class PrayerCalculator {
 
     final asrAltitude =
         math.atan(1 / (1 + math.tan((latRad - decl).abs()))) * 180 / math.pi;
+    // زوايا الفجر والعشاء حسب البلد؛ الافتراضي 18° و17°.
+    final (double fajr, double isha) = switch (country) {
+      'TN' => (18, 18),
+      'EG' => (19.5, 17.5),
+      'SA' => (18.5, 0),
+      'US' || 'CA' => (15, 15),
+      _ => (18, 17),
+    };
+    final maghrib = noon + hourAngle(-0.833);
     final minutes = <double>[
-      noon - hourAngle(-18),
+      noon - hourAngle(-fajr),
       noon,
       noon + hourAngle(asrAltitude),
-      noon + hourAngle(-0.833),
-      noon + hourAngle(-17),
+      maghrib,
+      country == 'SA' ? maghrib + 90 : noon + hourAngle(-isha),
     ];
 
     return {

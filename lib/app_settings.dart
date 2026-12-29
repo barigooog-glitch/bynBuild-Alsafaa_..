@@ -26,6 +26,8 @@ class AppSettings extends ChangeNotifier {
   double longitude = 3.0588;
   String city = 'الجزائر العاصمة';
   String? adhanFile;
+  String country = 'DZ';
+  bool autoLocate = true;
   final Map<String, bool> adhan = {for (final p in prayerNames) p: true};
   final Map<String, int> offsets = {for (final p in prayerNames) p: 0};
 
@@ -41,6 +43,8 @@ class AppSettings extends ChangeNotifier {
     longitude = _prefs.getDouble('lon') ?? longitude;
     city = _prefs.getString('city') ?? city;
     adhanFile = _prefs.getString('adhanFile');
+    country = _prefs.getString('country') ?? 'DZ';
+    autoLocate = _prefs.getBool('autoLocate') ?? true;
     for (final p in prayerNames) {
       adhan[p] = _prefs.getBool('adhan_$p') ?? true;
       offsets[p] = _prefs.getInt('offset_$p') ?? 0;
@@ -57,6 +61,8 @@ class AppSettings extends ChangeNotifier {
     await _prefs.setDouble('lat', latitude);
     await _prefs.setDouble('lon', longitude);
     await _prefs.setString('city', city);
+    await _prefs.setString('country', country);
+    await _prefs.setBool('autoLocate', autoLocate);
     final file = adhanFile;
     if (file != null) await _prefs.setString('adhanFile', file);
     for (final p in prayerNames) {
@@ -80,7 +86,8 @@ class AppSettings extends ChangeNotifier {
   }
 
   Map<String, DateTime> timesFor(DateTime date) =>
-      PrayerCalculator.forDate(latitude, longitude, date, offsets: offsets);
+      PrayerCalculator.forDate(latitude, longitude, date,
+          offsets: offsets, country: country);
 
   /// أول صلاة بعد [now].
   MapEntry<String, DateTime> nextPrayer(DateTime now) {
@@ -131,9 +138,6 @@ class AppSettings extends ChangeNotifier {
   }
 
   Future<void> locate() async {
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      throw Exception('فعّل خدمة الموقع في الهاتف');
-    }
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
@@ -142,15 +146,41 @@ class AppSettings extends ChangeNotifier {
         permission == LocationPermission.deniedForever) {
       throw Exception('لم يُمنح إذن الموقع');
     }
+    // إذا كان الموقع مغلقاً يعرض أندرويد نافذة تشغيله من هنا.
     final position = await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.medium,
-        timeLimit: Duration(seconds: 30),
+        accuracy: LocationAccuracy.high,
+        timeLimit: Duration(seconds: 40),
       ),
     );
     latitude = position.latitude;
     longitude = position.longitude;
+    autoLocate = true;
     city = 'موقعي الحالي';
+    try {
+      final place = await nativeChannel.invokeMapMethod<String, Object>(
+          'geo', {'lat': latitude, 'lon': longitude});
+      if (place != null) {
+        city = place['name'] as String;
+        country = place['code'] as String;
+      }
+    } on PlatformException {
+      // بدون إنترنت قد لا يتوفر اسم البلدية؛ الإحداثيات تكفي للحساب.
+    }
+    await save();
+    await sync();
+  }
+
+  /// اختيار يدوي لأي بلدية أو مدينة بالاسم.
+  Future<void> search(String query) async {
+    final place = await nativeChannel
+        .invokeMapMethod<String, Object>('geo', {'q': query});
+    if (place == null) throw Exception('لم يُعثر على المكان');
+    latitude = place['lat'] as double;
+    longitude = place['lon'] as double;
+    city = place['name'] as String;
+    country = place['code'] as String;
+    autoLocate = false;
     await save();
     await sync();
   }

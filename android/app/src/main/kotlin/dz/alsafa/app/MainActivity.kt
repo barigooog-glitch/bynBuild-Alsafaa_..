@@ -45,6 +45,10 @@ class MainActivity : FlutterActivity() {
             "setAdhan" -> Store.prefs(this).edit()
                 .putString("adhan_uri", "android.resource://$packageName/raw/${call.argument<String>("res")}")
                 .apply()
+            "geo" -> {
+                geo(call, result)
+                return
+            }
             "openUrl" -> startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(call.argument<String>("url"))),
             )
@@ -88,6 +92,32 @@ class MainActivity : FlutterActivity() {
             .apply()
         PrayerScheduler.scheduleNext(this)
         PrayerForegroundService.apply(this)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun geo(call: MethodCall, result: MethodChannel.Result) {
+        val query = call.argument<String>("q")
+        val lat = call.argument<Double>("lat")
+        val lon = call.argument<Double>("lon")
+        Thread {
+            try {
+                val coder = android.location.Geocoder(this, java.util.Locale("ar"))
+                val found = if (query != null) coder.getFromLocationName(query, 1)
+                else coder.getFromLocation(lat!!, lon!!, 1)
+                val place = found?.firstOrNull()?.let {
+                    val town = it.locality ?: it.subAdminArea ?: it.adminArea
+                    mapOf(
+                        "name" to listOfNotNull(town, it.countryName).joinToString("، "),
+                        "code" to (it.countryCode ?: ""),
+                        "lat" to it.latitude,
+                        "lon" to it.longitude,
+                    )
+                }
+                runOnUiThread { result.success(place) }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("GEO", e.message, null) }
+            }
+        }.start()
     }
 
     private fun requestNotifications() {

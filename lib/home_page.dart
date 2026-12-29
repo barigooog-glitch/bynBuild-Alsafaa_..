@@ -34,6 +34,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<void> _start() => _run(() async {
         await nativeChannel.invokeMethod<void>('requestNotifications');
         await settings.sync();
+        if (settings.autoLocate) await settings.locate();
       });
 
   @override

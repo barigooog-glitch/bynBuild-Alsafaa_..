@@ -154,6 +154,13 @@ class _SettingsPageState extends State<SettingsPage> {
           _section(Icons.location_on, 'الموقع: ${settings.city}', [
             _button(Icons.my_location, 'تحديد الموقع تلقائياً',
                 () => _run(settings.locate)),
+            TextField(
+              textInputAction: TextInputAction.search,
+              decoration: const InputDecoration(
+                  labelText: 'ابحث: البلدية، البلد',
+                  prefixIcon: Icon(Icons.search)),
+              onSubmitted: (q) => _run(() => settings.search(q)),
+            ),
             for (final c in cities.entries)
               ListTile(
                 title: Text(c.key),
@@ -162,6 +169,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     : null,
                 onTap: () => _change(() {
                   settings.city = c.key;
+                  settings.country = 'DZ';
+                  settings.autoLocate = false;
                   settings.latitude = c.value.$1;
                   settings.longitude = c.value.$2;
                 }),
