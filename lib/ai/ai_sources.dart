@@ -3,21 +3,39 @@ import '../quran/data.dart';
 String _clip(String text, int max) =>
     text.length <= max ? text : '${text.substring(0, max)}…';
 
+/// يحوّل الأرقام العربية (٠-٩ و۰-۹) إلى أرقام لاتينية.
+String latinDigits(String s) => s.replaceAllMapped(
+    RegExp('[\u0660-\u0669\u06F0-\u06F9]'),
+    (m) => '${m[0]!.codeUnitAt(0) & 0xF}');
+
+/// السورة والآية المذكورتان في السؤال. يُقدَّم أطول اسم مطابق،
+/// حتى لا تُقرأ «قريش» على أنها «ق» ولا «الحجرات» على أنها «الحج».
+({int? surah, int? ayah}) detectRef(String question, List<String> names) {
+  final q = latinDigits(normalize(question));
+  int? surah;
+  var longest = 0;
+  for (var i = 0; i < names.length; i++) {
+    final name = normalize(names[i]);
+    if (name.length > longest && q.contains('سوره $name')) {
+      surah = i + 1;
+      longest = name.length;
+    }
+  }
+  final number = RegExp(r'[اآ]ي[ةه]\s*(\d+)').firstMatch(q);
+  return (
+    surah: surah,
+    ayah: number == null ? null : int.tryParse(number.group(1)!),
+  );
+}
+
 /// التفسير والغريب من ملفات التطبيق للآية المذكورة في السياق أو السؤال.
 Future<List<Map<String, String>>> findSources(String question,
     {int? surah, int? ayah}) async {
   final quran = await Quran.load();
-  final q = normalize(question);
   if (surah == null) {
-    for (var i = 0; i < quran.names.length; i++) {
-      final name = normalize(quran.names[i]);
-      if (q.contains('سوره $name') || q.contains('سورة $name')) {
-        surah = i + 1;
-        break;
-      }
-    }
-    final number = RegExp(r'[اآ]ي[ةه]\s*(\d+)').firstMatch(q);
-    if (number != null) ayah = int.tryParse(number.group(1)!);
+    final ref = detectRef(question, quran.names);
+    surah = ref.surah;
+    ayah = ref.ayah;
   }
   if (surah == null) return const [];
 

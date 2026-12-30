@@ -15,6 +15,7 @@ const _t = <String, List<String>>{
   'مسح المحادثة': ['Clear chat', 'Effacer la discussion'],
   'المساعد مشغول، انتظر قليلاً ثم أعد المحاولة.': ['Busy, try again shortly.', 'Occupé, réessayez bientôt.'],
   'مفتاح الخدمة غير مضبوط على الخادم.': ['The server key is not set.', 'Clé du serveur non configurée.'],
+  'مفتاح الخدمة غير صالح على الخادم.': ['The server key is invalid.', 'La clé du serveur n’est pas valide.'],
   'تعذر الحصول على رد.': ['Could not get a reply.', 'Impossible d’obtenir une réponse.'],
   'تعذر الاتصال. تحقق من الإنترنت.': ['Connection failed. Check the internet.', 'Connexion impossible. Vérifiez Internet.'],
   'يُرسل سؤالك إلى خادم ذكاء اصطناعي، وقد يخطئ. راجع أهل العلم.': ['Your question is sent to an AI server, which can be wrong. Ask a scholar.', 'Votre question est envoyée à un serveur d’IA, qui peut se tromper.'],

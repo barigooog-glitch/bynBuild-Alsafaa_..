@@ -40,6 +40,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
     if (e.code.contains('MISSING_GEMINI_API_KEY')) {
       return tr('مفتاح الخدمة غير مضبوط على الخادم.');
     }
+    if (e.code.contains('BAD_KEY')) {
+      return tr('مفتاح الخدمة غير صالح على الخادم.');
+    }
     return '${tr('تعذر الحصول على رد.')} (${e.code})';
   }
 
