@@ -1,0 +1,55 @@
+name: Android release build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - run: bash tool/fetch_library.sh
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      # ينشر خادم المساعد تلقائياً إذا أضيفت الأسرار الثلاثة.
+      - name: Deploy assistant server
+        id: worker
+        if: ${{ env.CF_TOKEN != '' && env.GEMINI_API_KEY != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: server
+          secrets: |
+            GEMINI_API_KEY
+      # رابط المساعد: Settings ← Secrets and variables ← Actions ← Variables ← ASSISTANT_URL
+      - run: flutter build apk --release --dart-define=ASSISTANT_URL="$ASSISTANT_URL"
+        env:
+          ASSISTANT_URL: ${{ steps.worker.outputs.deployment-url || vars.ASSISTANT_URL }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: al-safa-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
