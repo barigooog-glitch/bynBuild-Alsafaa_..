@@ -110,14 +110,14 @@ object Notifications {
         val id = if (red) R.id.red else R.id.normal
         val views = RemoteViews(context.packageName, R.layout.notification_prayer)
         views.setTextViewText(R.id.header, header)
-        views.setTextViewText(R.id.prayer, "${Store.prayerName(context, shown.name)}${Store.t(context, "،", ",", ",")} $clock")
+        views.setTextViewText(R.id.prayer, "${Store.prayerName(context, shown.name)}, $clock")
         views.setViewVisibility(R.id.red, if (red) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.normal, if (red) View.GONE else View.VISIBLE)
         views.setChronometer(
             id, SystemClock.elapsedRealtime() + shown.time - now, if (after) "+ %s" else "- %s", true,
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) views.setChronometerCountDown(id, !after)
-        return builder.setContentTitle(header).setContentText("${Store.prayerName(context, shown.name)}${Store.t(context, "،", ",", ",")} $clock")
+        return builder.setContentTitle(header).setContentText("${Store.prayerName(context, shown.name)}, $clock")
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(views)
             .setCustomBigContentView(views)

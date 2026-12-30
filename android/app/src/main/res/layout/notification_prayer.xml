@@ -11,6 +11,7 @@
         <Chronometer android:id="@+id/normal" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:textDirection="ltr" android:textAppearance="@style/TextAppearance.Compat.Notification.Title" />
         <Chronometer android:id="@+id/red" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textDirection="ltr" android:textSize="16sp" android:textStyle="bold" android:textColor="#F44F45" />
+            android:textDirection="ltr" android:textStyle="bold" android:textColor="#E28B84"
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Title" />
     </LinearLayout>
 </LinearLayout>
