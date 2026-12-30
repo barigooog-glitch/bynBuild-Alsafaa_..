@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_settings.dart';
 import '../l10n.dart';
 import 'ai_client.dart';
 import 'ai_sources.dart';
@@ -44,6 +45,37 @@ class _AiChatScreenState extends State<AiChatScreen> {
       return tr('مفتاح الخدمة غير صالح على الخادم.');
     }
     return '${tr('تعذر الحصول على رد.')} (${e.code})';
+  }
+
+  /// يشارك السؤال مع تطبيق يختاره المستخدم؛ الجواب يظهر في ذلك التطبيق.
+  /// إذا كان الحقل فارغاً (بعد فشل الخادم مثلاً) يُرسل آخر سؤال.
+  Future<void> _sendExternal() async {
+    final messenger = ScaffoldMessenger.of(context);
+    var text = _input.text.trim();
+    if (text.isEmpty) {
+      final asked = _messages.where((m) => m.role == 'user');
+      if (asked.isNotEmpty) text = asked.last.content;
+    }
+    if (text.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(tr('اكتب سؤالك'))));
+      return;
+    }
+    try {
+      final sources =
+          await findSources(text, surah: widget.surah, ayah: widget.ayah);
+      await nativeChannel.invokeMethod<void>('share', {
+        'text': externalPrompt(
+          text,
+          sources,
+          instruction: tr(
+              'أجب باختصار، ولا تختلق آية أو حديثاً، وأحِل المسائل الخلافية إلى أهل العلم.'),
+          heading: tr('مصادر من تطبيق الصفى:'),
+        ),
+      });
+    } catch (e) {
+      messenger
+          .showSnackBar(SnackBar(content: Text(tr('حدث خطأ: {}', e))));
+    }
   }
 
   Future<void> _send() async {
@@ -153,24 +185,31 @@ class _AiChatScreenState extends State<AiChatScreen> {
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _input,
-                  maxLength: 1000,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => _send(),
-                  decoration: InputDecoration(
-                    hintText: tr('اسأل عن تفسير أو معنى كلمة...'),
-                    border: const OutlineInputBorder(),
-                    counterText: '',
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextButton.icon(
+                onPressed: _sendExternal,
+                icon: const Icon(Icons.open_in_new),
+                label: Text(tr('أرسل إلى تطبيق ذكاء اصطناعي')),
+              ),
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: _input,
+                    maxLength: 1000,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
+                    decoration: InputDecoration(
+                      hintText: tr('اسأل عن تفسير أو معنى كلمة...'),
+                      border: const OutlineInputBorder(),
+                      counterText: '',
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.filled(
-                  onPressed: _sending ? null : _send,
-                  icon: const Icon(Icons.send)),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                    onPressed: _sending ? null : _send,
+                    icon: const Icon(Icons.send)),
+              ]),
             ]),
           ),
         ),

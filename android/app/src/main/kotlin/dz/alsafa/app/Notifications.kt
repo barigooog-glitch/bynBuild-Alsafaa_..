@@ -91,7 +91,7 @@ object Notifications {
         val builder = builder(context, PERSISTENT)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setShowWhen(false)
+            .setShowWhen(true)
             .setDeleteIntent(dismissed)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)

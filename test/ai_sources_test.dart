@@ -4,6 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const names = ['الحج', 'الحجرات', 'ق', 'قريش', 'البقرة'];
 
+  test('builds the text for an external app', () {
+    expect(externalPrompt('س', const [], instruction: 'ت', heading: 'م'), 'س\n\nت');
+    expect(
+      externalPrompt('س', const [
+        {'source': 'tafsir.json', 'ref': '1:1', 'text': 'نص'}
+      ], instruction: 'ت', heading: 'م'),
+      'س\n\nت\n\nم\n\n[التفسير الميسر 1:1] نص',
+    );
+  });
+
   test('picks the longest surah name', () {
     expect(detectRef('تفسير سورة الحجرات', names).surah, 2);
     expect(detectRef('تفسير سورة الحج', names).surah, 1);

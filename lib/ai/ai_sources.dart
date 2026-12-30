@@ -3,6 +3,22 @@ import '../quran/data.dart';
 String _clip(String text, int max) =>
     text.length <= max ? text : '${text.substring(0, max)}…';
 
+/// نص يُرسل إلى تطبيق ذكاء اصطناعي خارجي: السؤال ثم التعليمات ثم المصادر.
+String externalPrompt(String question, List<Map<String, String>> sources,
+    {required String instruction, required String heading}) {
+  const titles = {
+    'tafsir.json': 'التفسير الميسر',
+    'gharib.json': 'غريب القرآن',
+  };
+  return [
+    question,
+    instruction,
+    if (sources.isNotEmpty) heading,
+    for (final s in sources)
+      '[${titles[s['source']] ?? s['source']} ${s['ref']}] ${s['text']}',
+  ].join('\n\n');
+}
+
 /// يحوّل الأرقام العربية (٠-٩ و۰-۹) إلى أرقام لاتينية.
 String latinDigits(String s) => s.replaceAllMapped(
     RegExp('[\u0660-\u0669\u06F0-\u06F9]'),
