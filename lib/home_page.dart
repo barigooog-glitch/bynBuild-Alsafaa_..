@@ -7,7 +7,6 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'adhan_page.dart';
 import 'adhkar_page.dart';
 import 'app_settings.dart';
-import 'assistant/assistant_page.dart';
 import 'qibla_page.dart';
 import 'quran_page.dart';
 import 'extras.dart';
@@ -118,9 +117,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   _timesRow(look, now, times, next.key),
                   const SizedBox(height: 10),
                   _actions(look),
-                  const SizedBox(height: 10),
-                  _featureCard(look, Icons.auto_awesome, 'المساعد الإسلامي الذكي',
-                      'اسأل واطّلع على الأدلة', const AssistantPage()),
                   const SizedBox(height: 10),
                   _featureCard(look, Icons.touch_app, 'المسبحة الإلكترونية',
                       'عدّاد وأهداف وإحصاءات', const TasbihPage()),

@@ -290,7 +290,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 Icons.privacy_tip,
                 'الخصوصية',
                 () => _info('الخصوصية',
-                    'إعداداتك وموقعك تُحفظ على هاتفك. أسئلة المساعد الذكي تُرسل عبر خادم وسيط إلى Google Gemini.')),
+                    'إعداداتك وموقعك تُحفظ على هاتفك.')),
             ListTile(title: Text(tr('الإصدار {}', appVersion))),
           ]),
           _button(Icons.restore, 'استعادة الإعدادات الافتراضية', _confirmReset),
