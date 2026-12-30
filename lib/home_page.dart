@@ -128,10 +128,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   const SizedBox(height: 10),
                   _actions(look),
                   const SizedBox(height: 10),
+                  _grid(look),
+                  const SizedBox(height: 10),
                   _featureCard(look, Icons.touch_app, 'المسبحة الإلكترونية',
                       'عدّاد وأهداف وإحصاءات', const TasbihPage()),
-                  const SizedBox(height: 10),
-                  _grid(look),
                 ],
               ),
             ),
@@ -159,7 +159,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               stops: [0, .3],
             ).createShader(rect),
             child: Image.asset(
-              'assets/images/mosque.jpg',
+              Look.art('mosque.jpg'),
               fit: BoxFit.fitWidth,
               color: look.dark ? Colors.black54 : null,
               colorBlendMode: BlendMode.darken,
@@ -209,8 +209,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         tooltip: tr(tip),
         onPressed: onTap,
         style: IconButton.styleFrom(
-          backgroundColor: Look.brown,
-          foregroundColor: Colors.white,
+          backgroundColor: Look.classic ? Look.brown : look.card,
+          foregroundColor: Look.classic ? Colors.white : look.ink,
         ),
         icon: Icon(icon, shadows: iconGlow),
       );
@@ -252,27 +252,30 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     Widget art(String file) => ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: Image.asset(
-            'assets/images/$file.jpg',
+            Look.art('$file.jpg'),
             width: 72,
             height: 96,
             fit: BoxFit.cover,
           ),
         );
 
+    final ink = Look.classic ? look.ink : Colors.white;
+
     return Panel(
+      selected: !Look.classic,
       child: Row(
         children: [
           art('dome'),
           Expanded(
             child: Column(
               children: [
-                Text(tr('الصلاة القادمة'), style: TextStyle(color: look.ink)),
+                Text(tr('الصلاة القادمة'), style: TextStyle(color: ink)),
                 Text(
                   tr('صلاة {}', tr(name)),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
-                    color: look.ink,
+                    color: ink,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -400,7 +403,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         child: Row(
           children: [
             GlowBadge(
-              child: Icon(icon, size: 30, color: const Color(0xff6b3a17)),
+              child: Icon(icon, size: 30, color: Color(Look.classic ? 0xff6b3a17 : 0xff1c5a8c)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -421,7 +424,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Look.brown),
+            Icon(Icons.chevron_right, color: Look.brown),
           ],
         ),
       );
@@ -457,10 +460,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
           ),
         );
-    Widget icon(IconData data) => Icon(data, size: 32, color: const Color(0xff6b3a17));
+    Widget icon(IconData data) => Icon(data, size: 32, color: Color(Look.classic ? 0xff6b3a17 : 0xff1c5a8c));
     Widget picture(String file) => ClipRRect(
           borderRadius: BorderRadius.circular(30),
-          child: Image.asset('assets/images/$file.jpg',
+          child: Image.asset(Look.art('$file.jpg'),
               width: 46, height: 46, fit: BoxFit.cover),
         );
 
@@ -474,7 +477,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             tile('الأذكار', 'طمأنينة قلبك', picture('tasbih'),
                 () => _open(const AdhkarPage())),
             tile('القرآن الكريم', '60 حزباً', picture('quran'),
-                () => _open(const QuranPage())),
+                () => _open(Builder(
+                    builder: (c) => Theme(
+                        data: quranTheme(c), child: const QuranPage())))),
           ],
         ),
         Row(
@@ -539,7 +544,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset('assets/images/ic_$icon.png',
+                  Image.asset(Look.art('ic_$icon.png'),
                       width: 34, height: 34),
                   const SizedBox(width: 8),
                   Flexible(

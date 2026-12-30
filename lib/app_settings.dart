@@ -21,6 +21,9 @@ class AppSettings extends ChangeNotifier {
   ThemeMode themeMode = ThemeMode.system;
   int seed = 0xffc98a1b;
   double fontScale = 1;
+
+  /// المظهر البني القديم؛ الأزرق هو الأصلي.
+  bool classic = false;
   bool persistent = true;
   bool silent = true;
   double latitude = 36.7538;
@@ -39,6 +42,7 @@ class AppSettings extends ChangeNotifier {
         (_prefs.getBool('dark') == true ? 2 : 0)];
     seed = _prefs.getInt('seed') ?? 0xffc98a1b;
     fontScale = _prefs.getDouble('fontScale') ?? 1;
+    classic = _prefs.getBool('classic') ?? false;
     persistent = _prefs.getBool('persistent') ?? true;
     silent = _prefs.getBool('silent') ?? true;
     latitude = _prefs.getDouble('lat') ?? latitude;
@@ -59,6 +63,7 @@ class AppSettings extends ChangeNotifier {
     await _prefs.setInt('themeMode', themeMode.index);
     await _prefs.setInt('seed', seed);
     await _prefs.setDouble('fontScale', fontScale);
+    await _prefs.setBool('classic', classic);
     await _prefs.setBool('persistent', persistent);
     await _prefs.setBool('silent', silent);
     await _prefs.setDouble('lat', latitude);
@@ -78,6 +83,7 @@ class AppSettings extends ChangeNotifier {
     themeMode = ThemeMode.system;
     seed = 0xffc98a1b;
     fontScale = 1;
+    classic = false;
     persistent = true;
     silent = true;
     for (final p in prayerNames) {

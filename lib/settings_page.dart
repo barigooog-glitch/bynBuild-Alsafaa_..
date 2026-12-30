@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'adhan_page.dart';
 import 'app_links.dart';
 import 'app_settings.dart';
+import 'extras.dart';
 import 'prayer_calculator.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -45,7 +46,7 @@ class _SettingsPageState extends State<SettingsPage> {
         margin: const EdgeInsets.only(bottom: 10),
         child: ExpansionTile(
           shape: const Border(),
-          leading: Icon(icon, color: const Color(0xffc98a1b)),
+          leading: Icon(icon, color: Look.brown),
           title: Text(tr(title),
               style: const TextStyle(fontWeight: FontWeight.bold)),
           childrenPadding: const EdgeInsets.all(8),
@@ -113,7 +114,7 @@ class _SettingsPageState extends State<SettingsPage> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
-            child: Image.asset('assets/images/mosque.jpg',
+            child: Image.asset(Look.art('mosque.jpg'),
                 height: 130, fit: BoxFit.cover),
           ),
           const SizedBox(height: 10),
@@ -129,6 +130,11 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ]),
           _section(Icons.palette, 'المظهر والتصميم', [
+          SwitchListTile(
+            title: Text(tr('المظهر البني القديم')),
+            value: settings.classic,
+            onChanged: (v) => _change(() => settings.classic = v),
+          ),
           SegmentedButton<ThemeMode>(
             segments: [
               ButtonSegment(value: ThemeMode.system, label: Text(tr('تلقائي'))),

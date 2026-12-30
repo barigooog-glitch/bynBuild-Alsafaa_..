@@ -15,17 +15,44 @@ class Look {
 
   final bool dark;
 
-  static const brown = Color(0xff9a5f2c);
-  static const gradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xffa96c35), Color(0xff6b3a17)],
-  );
+  static bool get classic => AppSettings.instance.classic;
 
-  Color get background =>
-      dark ? const Color(0xff1b140f) : const Color(0xffead6c2);
-  Color get card => dark ? const Color(0xff33261c) : const Color(0xfffaeee2);
-  Color get ink => dark ? const Color(0xfffbead8) : const Color(0xff3d210f);
+  /// لون التمييز: أزرق في المظهر الأصلي وبني في القديم.
+  static Color get brown =>
+      classic ? const Color(0xff9a5f2c) : const Color(0xff2f7fb0);
+
+  static LinearGradient get gradient => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: classic
+            ? const [Color(0xffa96c35), Color(0xff6b3a17)]
+            : const [Color(0xff24688f), Color(0xff143a66)],
+      );
+
+  /// مسار صورة حسب المظهر.
+  static String art(String file) =>
+      classic ? 'assets/images/$file' : 'assets/images/blue/$file';
+
+  Color get background => Color(classic
+      ? (dark ? 0xff1b140f : 0xffead6c2)
+      : (dark ? 0xff081522 : 0xffeaf4fb));
+  Color get card => Color(classic
+      ? (dark ? 0xff33261c : 0xfffaeee2)
+      : (dark ? 0xff122a44 : 0xfff8fcff));
+  Color get ink => Color(classic
+      ? (dark ? 0xfffbead8 : 0xff3d210f)
+      : (dark ? 0xffe6f2fb : 0xff123456));
+}
+
+/// ثيم صفحات القرآن: يبقى كما كان مهما تغير مظهر التطبيق.
+ThemeData quranTheme(BuildContext context) {
+  final brightness = Theme.of(context).brightness;
+  return ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+        seedColor: Color(AppSettings.instance.seed), brightness: brightness),
+    scaffoldBackgroundColor:
+        brightness == Brightness.dark ? null : const Color(0xfffff8ea),
+  );
 }
 
 class Panel extends StatelessWidget {
@@ -57,7 +84,9 @@ class Panel extends StatelessWidget {
             color: selected ? null : look.card,
             gradient: selected ? Look.gradient : null,
             borderRadius: radius,
-            border: Border.all(color: Colors.white.withValues(alpha: .35)),
+            border: Border.all(
+                color: Colors.white
+                    .withValues(alpha: look.dark && !Look.classic ? .08 : .35)),
           ),
           child: child,
         ),
@@ -102,10 +131,12 @@ double qiblaBearing(double lat, double lon) {
 
 
 /// توهج ذهبي خفيف لأيقونات الشاشة الرئيسية.
-const iconGlow = [
-  Shadow(color: Color(0xccffc247), blurRadius: 10),
-  Shadow(color: Color(0x66ffd978), blurRadius: 20),
-];
+List<Shadow> get iconGlow => Look.classic
+    ? const [
+        Shadow(color: Color(0xccffc247), blurRadius: 10),
+        Shadow(color: Color(0x66ffd978), blurRadius: 20),
+      ]
+    : const [];
 
 /// حلقة مضيئة تحيط بأيقونة أو صورة في شبكة الأقسام.
 class GlowBadge extends StatelessWidget {
@@ -117,13 +148,17 @@ class GlowBadge extends StatelessWidget {
         width: 56,
         height: 56,
         padding: const EdgeInsets.all(5),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
-              colors: [Color(0xffffedbd), Color(0xffe0a13a)]),
+              colors: Look.classic
+                  ? const [Color(0xffffedbd), Color(0xffe0a13a)]
+                  : const [Color(0xffffffff), Color(0xffd5eaf7)]),
           boxShadow: [
             BoxShadow(
-                color: Color(0x99ffc247), blurRadius: 14, spreadRadius: 1),
+                color: Color(Look.classic ? 0x99ffc247 : 0x552f7fb0),
+                blurRadius: 14,
+                spreadRadius: 1),
           ],
         ),
         child: ClipOval(child: Center(child: child)),

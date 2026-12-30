@@ -22,7 +22,7 @@ class AlSafaApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) {
-        final seed = Color(settings.seed);
+        final seed = Color(settings.classic ? settings.seed : 0xff1c5a8c);
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           onGenerateTitle: (_) => tr('الصفى الإسلامي'),
@@ -37,13 +37,16 @@ class AlSafaApp extends StatelessWidget {
           ),
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: seed),
-            scaffoldBackgroundColor: const Color(0xfffff8ea),
+            scaffoldBackgroundColor:
+                Color(settings.classic ? 0xfffff8ea : 0xffeaf4fb),
           ),
           darkTheme: ThemeData(
             colorScheme: ColorScheme.fromSeed(
               seedColor: seed,
               brightness: Brightness.dark,
             ),
+            scaffoldBackgroundColor:
+                settings.classic ? null : const Color(0xff081522),
           ),
           home: const HomePage(),
         );

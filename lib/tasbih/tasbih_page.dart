@@ -178,7 +178,7 @@ class _TasbihPageState extends State<TasbihPage> {
           IconButton(
               tooltip: tr('إضافة ذكر'),
               onPressed: _add,
-              icon: const Icon(Icons.add_circle, color: Look.brown)),
+              icon: Icon(Icons.add_circle, color: Look.brown)),
         ],
       ),
     );
@@ -205,7 +205,7 @@ class _TasbihPageState extends State<TasbihPage> {
                 shape: const CircleBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: Ink(
-                  decoration: const BoxDecoration(gradient: Look.gradient),
+                  decoration: BoxDecoration(gradient: Look.gradient),
                   child: InkWell(
                     onTap: _tap,
                     child: Center(

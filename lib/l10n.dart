@@ -10,6 +10,7 @@ String tr(String key, [Object? arg]) {
 }
 
 const _t = <String, List<String>>{
+  'المظهر البني القديم': ['Classic brown theme', 'Ancien thème marron'],
   'المكتبة الإسلامية': ['Islamic library', 'Bibliothèque islamique'],
   'متابعة العبادات': ['Worship tracker', 'Suivi des adorations'],
   'البحث داخل المحتوى': ['Search the content', 'Rechercher dans le contenu'],

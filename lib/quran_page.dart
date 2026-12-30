@@ -1,3 +1,4 @@
+import 'extras.dart';
 import 'package:flutter/material.dart';
 
 import 'l10n.dart';
@@ -38,7 +39,9 @@ class _QuranPageState extends State<QuranPage> {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
-          builder: (_) => ReaderPage(quran!, store!, page, focus: ayah)),
+          builder: (c) => Theme(
+              data: quranTheme(c),
+              child: ReaderPage(quran!, store!, page, focus: ayah))),
     );
     if (mounted) setState(() {});
   }
