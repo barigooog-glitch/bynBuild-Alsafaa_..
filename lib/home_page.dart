@@ -129,9 +129,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   _actions(look),
                   const SizedBox(height: 10),
                   _grid(look),
-                  const SizedBox(height: 10),
-                  _featureCard(look, Icons.touch_app, 'المسبحة الإلكترونية',
-                      'عدّاد وأهداف وإحصاءات', const TasbihPage()),
                 ],
               ),
             ),
@@ -171,7 +168,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _round(look, Icons.settings, 'الإعدادات', _openSettings),
+              const SizedBox(width: 48),
               Expanded(
                 child: Column(
                   children: [
@@ -396,39 +393,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _featureCard(Look look, IconData icon, String title, String subtitle,
-          Widget page) =>
-      Panel(
-        onTap: () => _open(page),
-        child: Row(
-          children: [
-            GlowBadge(
-              child: Icon(icon, size: 30, color: Color(Look.classic ? 0xff6b3a17 : 0xff1c5a8c)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tr(title),
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: look.ink,
-                    ),
-                  ),
-                  Text(
-                    tr(subtitle),
-                    style: TextStyle(fontSize: 11, color: look.ink),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right, color: Look.brown),
-          ],
-        ),
-      );
-
   Widget _grid(Look look) {
     Widget tile(String title, String subtitle, Widget art, VoidCallback onTap) =>
         Expanded(
@@ -467,6 +431,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               width: 46, height: 46, fit: BoxFit.cover),
         );
 
+    Widget asset(String file) =>
+        Image.asset(Look.art(file), width: 46, height: 46);
+
+    // لا تتكرر هنا أقسام الشريط السفلي.
     return Column(
       children: [
         Row(
@@ -476,115 +444,89 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             }),
             tile('الأذكار', 'طمأنينة قلبك', picture('tasbih'),
                 () => _open(const AdhkarPage())),
-            tile('القرآن الكريم', '60 حزباً', picture('quran'),
-                () => _open(Builder(
-                    builder: (c) => Theme(
-                        data: quranTheme(c), child: const QuranPage())))),
+            tile('أصوات الأذان', 'اختر المؤذن', icon(Icons.volume_up),
+                () => _open(const AdhanPage())),
           ],
         ),
         Row(
           children: [
-            tile('الوضع الليلي', 'راحة لعينيك', icon(Icons.palette),
-                _toggleDark),
-            tile('الإشعارات', 'تنبيهات ذكية', icon(Icons.notifications),
-                _openSettings),
-            tile('اتجاه القبلة', 'من موقعك', icon(Icons.explore),
-                () => _open(const QiblaPage())),
+            tile('المسبحة الإلكترونية', 'عدّاد وأهداف', icon(Icons.touch_app),
+                () => _open(const TasbihPage())),
+            tile('المكتبة الإسلامية', 'أحاديث وسيرة', asset('ic_library.png'),
+                () => _open(const LibraryPage())),
+            tile('متابعة العبادات', 'سجلك اليومي', asset('ic_worship.png'),
+                () => _open(const WorshipPage())),
           ],
         ),
       ],
     );
   }
 
+  void _openQuran([int tab = 0]) => _open(Builder(
+      builder: (c) =>
+          Theme(data: quranTheme(c), child: QuranPage(initialTab: tab))));
+
   Widget _bottomBar(Look look) {
+    final muted = look.ink.withValues(alpha: .55);
+
     Widget item(IconData icon, String label, VoidCallback onTap,
-            {bool active = false}) =>
-        Expanded(
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
-            child: Ink(
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              decoration: BoxDecoration(
-                gradient: active ? Look.gradient : null,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon,
-                      color: active ? Colors.white : Look.brown,
-                      shadows: iconGlow),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      tr(label),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: active ? Colors.white : look.ink,
-                      ),
+        {bool active = false}) {
+      final color = active ? Look.brown : muted;
+      return Expanded(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(22),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: active ? Look.brown.withValues(alpha: .13) : null,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: color, size: 28),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    tr(label),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight:
+                          active ? FontWeight.bold : FontWeight.normal,
+                      color: color,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        );
+        ),
+      );
+    }
 
     void toTop() => _scroll.animateTo(0,
         duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
 
-    Widget section(String icon, String label, Widget page) => Expanded(
-          child: InkWell(
-            onTap: () => _open(page),
-            borderRadius: BorderRadius.circular(18),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset(Look.art('ic_$icon.png'),
-                      width: 34, height: 34),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(tr(label),
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, color: look.ink)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-
-    return Material(
-      color: look.card,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(children: [
-                section('library', 'المكتبة الإسلامية', const LibraryPage()),
-                section('worship', 'متابعة العبادات', const WorshipPage()),
-              ]),
-              Row(
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+        child: Material(
+          color: look.card,
+          borderRadius: BorderRadius.circular(28),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
               children: [
-                item(Icons.mosque, 'الصلوات', toTop),
-                item(Icons.volume_up, 'أصوات الأذان', () => _open(const AdhanPage())),
-                item(Icons.home, 'الرئيسية', toTop, active: true),
-                item(Icons.settings, 'الإعدادات', _openSettings),
-                item(Icons.auto_awesome, 'الأذكار',
-                    () => _open(const AdhkarPage())),
+                item(Icons.home_outlined, 'الرئيسية', toTop, active: true),
+                item(Icons.menu_book_outlined, 'القرآن', _openQuran),
+                item(Icons.explore_outlined, 'القبلة',
+                    () => _open(const QiblaPage())),
+                item(Icons.bookmark_border, 'المفضلة', () => _openQuran(3)),
+                item(Icons.settings_outlined, 'الإعدادات', _openSettings),
               ],
             ),
-            ],
           ),
         ),
       ),

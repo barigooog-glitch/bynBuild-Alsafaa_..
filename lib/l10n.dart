@@ -10,6 +10,12 @@ String tr(String key, [Object? arg]) {
 }
 
 const _t = <String, List<String>>{
+  'القرآن': ['Quran', 'Coran'],
+  'القبلة': ['Qibla', 'Qibla'],
+  'اختر المؤذن': ['Choose a muezzin', 'Choisir le muezzin'],
+  'عدّاد وأهداف': ['Counter and goals', 'Compteur et objectifs'],
+  'أحاديث وسيرة': ['Hadith and biography', 'Hadiths et biographie'],
+  'سجلك اليومي': ['Your daily log', 'Votre suivi quotidien'],
   'المظهر البني القديم': ['Classic brown theme', 'Ancien thème marron'],
   'المكتبة الإسلامية': ['Islamic library', 'Bibliothèque islamique'],
   'متابعة العبادات': ['Worship tracker', 'Suivi des adorations'],

@@ -7,7 +7,10 @@ import 'quran/reader.dart';
 
 /// فهرس المصحف: السور والأجزاء والأحزاب والمحفوظات والبحث.
 class QuranPage extends StatefulWidget {
-  const QuranPage({super.key});
+  const QuranPage({super.key, this.initialTab = 0});
+
+  /// 3 لفتح المحفوظات مباشرة.
+  final int initialTab;
 
   @override
   State<QuranPage> createState() => _QuranPageState();
@@ -158,6 +161,7 @@ class _QuranPageState extends State<QuranPage> {
     final q = quran!;
     return DefaultTabController(
       length: 4,
+      initialIndex: widget.initialTab,
       child: Scaffold(
         appBar: AppBar(
           title: Text(tr('القرآن الكريم')),
