@@ -93,6 +93,13 @@ class MainActivity : FlutterActivity() {
                     call.argument<Int>("from")!!, call.argument<Int>("to")!!)
             }
             "quranStop" -> QuranAudio.stop()
+            "quranPause" -> QuranAudio.pause()
+            "quranResume" -> QuranAudio.resume()
+            "quranSkip" -> QuranAudio.skip(call.argument<Int>("direction")!!)
+            "quranStatus" -> {
+                result.success(QuranAudio.status())
+                return
+            }
             "quranDownload" -> {
                 val reciter = call.argument<String>("reciter")!!
                 val surah = call.argument<Int>("surah")!!

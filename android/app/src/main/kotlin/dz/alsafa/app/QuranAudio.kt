@@ -16,6 +16,15 @@ object QuranAudio {
     private var focus: AudioManager.OnAudioFocusChangeListener? = null
     private var manager: AudioManager? = null
 
+    // حالة التلاوة الجارية، تقرؤها واجهة المشغل.
+    private var appContext: Context? = null
+    private var reciterNow = ""
+    private var surahNow = 0
+    private var ayahNow = 0
+    private var last = 0
+    private var prepared = false
+    private var paused = false
+
     /** قراء تتوفر تلاوتهم ملفاً واحداً لكل سورة (mp3quran.net). */
     private val wholeSurah = mapOf(
         "abdelaziz_sheim_warsh" to "https://cdn.mp3quran.net/download/audio/abdelaziz-sheim/r1/",
@@ -42,6 +51,45 @@ object QuranAudio {
         next(context.applicationContext, reciter, surah, if (whole) 1 else from, if (whole) 1 else to)
     }
 
+    /** null عندما لا توجد تلاوة. */
+    fun status(): Map<String, Any>? {
+        val current = player ?: return null
+        return mapOf(
+            "reciter" to reciterNow,
+            "surah" to surahNow,
+            "ayah" to ayahNow,
+            "whole" to (reciterNow in wholeSurah),
+            "loading" to !prepared,
+            "paused" to paused,
+            "position" to if (prepared) current.currentPosition else 0,
+            "duration" to if (prepared) current.duration else 0,
+        )
+    }
+
+    fun pause() {
+        val current = player ?: return
+        paused = true
+        if (prepared) current.pause()
+    }
+
+    fun resume() {
+        val current = player ?: return
+        paused = false
+        if (prepared) current.start()
+    }
+
+    /** آية قبل أو بعد؛ وفي تلاوة السورة الكاملة 15 ثانية. */
+    fun skip(direction: Int) {
+        val current = player ?: return
+        val context = appContext ?: return
+        if (reciterNow in wholeSurah) {
+            if (prepared) current.seekTo((current.currentPosition + direction * 15000).coerceIn(0, current.duration))
+            return
+        }
+        paused = false
+        next(context, reciterNow, surahNow, (ayahNow + direction).coerceIn(1, last), last)
+    }
+
     private fun next(context: Context, reciter: String, surah: Int, ayah: Int, to: Int) {
         player?.release()
         player = null
@@ -49,6 +97,12 @@ object QuranAudio {
             stop()
             return
         }
+        appContext = context
+        reciterNow = reciter
+        surahNow = surah
+        ayahNow = ayah
+        last = to
+        prepared = false
         val file = name(reciter, surah, ayah)
         val saved = local(context, reciter, file)
         val current = MediaPlayer()
@@ -59,7 +113,10 @@ object QuranAudio {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
             )
             current.setDataSource(context, if (saved.exists()) Uri.fromFile(saved) else Uri.parse(remote(reciter, file)))
-            current.setOnPreparedListener { it.start() }
+            current.setOnPreparedListener {
+                prepared = true
+                if (!paused) it.start()
+            }
             current.setOnCompletionListener { next(context, reciter, surah, ayah + 1, to) }
             current.setOnErrorListener { _, _, _ ->
                 stop()
@@ -76,6 +133,8 @@ object QuranAudio {
     fun stop() {
         player?.release()
         player = null
+        prepared = false
+        paused = false
         focus?.let { manager?.abandonAudioFocus(it) }
         focus = null
     }

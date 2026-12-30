@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../app_settings.dart';
 import '../l10n.dart';
 import 'data.dart';
+import 'player_bar.dart';
 
 const warshReciter = 'abdelaziz_sheim_warsh';
 
@@ -73,6 +74,71 @@ class _ReaderPageState extends State<ReaderPage> {
         'from': a.number,
         'to': quran.count(a.surah),
       };
+
+  /// يبدأ من الآية المظللة إن كانت في الصفحة، وإلا من أول الصفحة.
+  void _play() {
+    final ayat = quran.page(page);
+    final a = ayat.firstWhere((x) => x.index == focus, orElse: () => ayat.first);
+    _audio('quranPlay', _args(a));
+  }
+
+  /// يظلل الآية المتلوّة ويقلب الصفحة إذا كان القارئ يتابعها.
+  void _follow(int surah, int number) {
+    final a = quran.find(surah, number);
+    if (a == null) return;
+    // يتابع القارئُ التلاوةَ إذا كانت الآية المظللة في الصفحة المعروضة.
+    final following = quran.page(page).any((x) => x.index == focus);
+    setState(() => focus = a.index);
+    if (following && a.page != page) {
+      controller.animateToPage(a.page - 1,
+          duration: const Duration(milliseconds: 350), curve: Curves.easeInOut);
+    }
+  }
+
+  Future<void> _chooseReciter() async {
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints:
+              BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.75),
+          child: ListView(shrinkWrap: true, children: [
+            ListTile(
+                title: Text(tr('اختر القارئ'),
+                    style: const TextStyle(fontWeight: FontWeight.bold))),
+            for (final r in reciters.entries)
+              ListTile(
+                leading: const Icon(Icons.record_voice_over),
+                title: Text(r.value),
+                subtitle: r.key == warshReciter
+                    ? Text(tr(
+                        'تلاوة برواية ورش تبدأ من أول السورة، والنص المعروض برواية حفص.'))
+                    : null,
+                selected: store.reciter == r.key,
+                trailing: store.reciter == r.key
+                    ? const Icon(Icons.check_circle)
+                    : null,
+                onTap: () => Navigator.pop(c, r.key),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (chosen == null || chosen == store.reciter || !mounted) return;
+    setState(() => store.reciter = chosen);
+    // التلاوة الجارية تستمر من الآية نفسها بصوت القارئ الجديد.
+    final status =
+        await nativeChannel.invokeMapMethod<String, Object?>('quranStatus');
+    if (status == null || !mounted) return;
+    final surah = status['surah'] as int;
+    await _audio('quranPlay', {
+      'reciter': chosen,
+      'surah': surah,
+      'from': status['ayah'] as int,
+      'to': quran.count(surah),
+    });
+  }
 
   void _details(Ayah a) {
     setState(() => focus = a.index);
@@ -146,7 +212,8 @@ class _ReaderPageState extends State<ReaderPage> {
     );
   }
 
-  void _options() => showModalBottomSheet<void>(
+  Future<void> _options() async {
+    await showModalBottomSheet<void>(
         context: context,
         builder: (c) => StatefulBuilder(
           builder: (_, refresh) => SafeArea(
@@ -190,6 +257,9 @@ class _ReaderPageState extends State<ReaderPage> {
           ),
         ),
       );
+    // اسم القارئ في المشغل قد يكون تغير من الإعدادات.
+    if (mounted) setState(() {});
+  }
 
   Widget _page(int number) {
     final look = Theme.of(context).colorScheme;
@@ -268,19 +338,21 @@ class _ReaderPageState extends State<ReaderPage> {
                 s.save();
               }),
           IconButton(
-              tooltip: tr('استماع'),
-              icon: const Icon(Icons.play_arrow),
-              onPressed: () =>
-                  _audio('quranPlay', _args(quran.page(page).first))),
-          IconButton(
-              tooltip: tr('إيقاف'),
-              icon: const Icon(Icons.stop),
-              onPressed: () => _audio('quranStop', {})),
+              tooltip: tr('اختر القارئ'),
+              icon: const Icon(Icons.record_voice_over),
+              onPressed: _chooseReciter),
           IconButton(
               tooltip: tr('الإعدادات'),
               icon: const Icon(Icons.tune),
               onPressed: _options),
         ],
+      ),
+      bottomNavigationBar: PlayerBar(
+        reciterName: reciters[store.reciter] ?? store.reciter,
+        surahNames: quran.names,
+        onPlay: _play,
+        onReciter: _chooseReciter,
+        onAyah: _follow,
       ),
       body: Directionality(
         textDirection: TextDirection.rtl,
