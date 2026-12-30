@@ -22,7 +22,7 @@ class AlSafaApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) {
-        final seed = Color(settings.classic ? settings.seed : 0xff1c5a8c);
+        final seed = Color(settings.classic ? settings.seed : 0xff1e6cdb);
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           onGenerateTitle: (_) => 'AL SAFA',
@@ -36,7 +36,9 @@ class AlSafaApp extends StatelessWidget {
             child: child!,
           ),
           theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: seed),
+            colorScheme: ColorScheme.fromSeed(seedColor: seed).copyWith(
+                primary: settings.classic ? null : seed,
+                onPrimary: settings.classic ? null : Colors.white),
             scaffoldBackgroundColor:
                 Color(settings.classic ? 0xfffff8ea : 0xffeaf4fb),
           ),

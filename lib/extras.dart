@@ -20,14 +20,14 @@ class Look {
 
   /// لون التمييز: أزرق في المظهر الأصلي وبني في القديم.
   static Color get brown =>
-      classic ? const Color(0xff9a5f2c) : const Color(0xff2f7fb0);
+      classic ? const Color(0xff9a5f2c) : const Color(0xff1e6cdb);
 
   static LinearGradient get gradient => LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: classic
             ? const [Color(0xffa96c35), Color(0xff6b3a17)]
-            : const [Color(0xff24688f), Color(0xff143a66)],
+            : const [Color(0xff1e6cdb), Color(0xff1550a8)],
       );
 
   /// مسار صورة حسب المظهر.
@@ -150,7 +150,7 @@ class GlowBadge extends StatelessWidget {
                   : const [Color(0xffffffff), Color(0xffd5eaf7)]),
           boxShadow: [
             BoxShadow(
-                color: Color(Look.classic ? 0x99ffc247 : 0x552f7fb0),
+                color: Color(Look.classic ? 0x99ffc247 : 0x551e6cdb),
                 blurRadius: 14,
                 spreadRadius: 1),
           ],

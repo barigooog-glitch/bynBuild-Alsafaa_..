@@ -53,7 +53,7 @@ class _WorshipPageState extends State<WorshipPage> {
   String _label(DateTime d) => '${d.day}/${d.month}';
 
   Color get _blue =>
-      Look.classic ? Look.brown : const Color(0xff1f74e0);
+      Look.classic ? Look.brown : const Color(0xff1e6cdb);
 
   BoxDecoration _box(Look look, double radius) => BoxDecoration(
         color: look.card.withValues(alpha: .92),

@@ -435,7 +435,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
           ),
         );
-    Widget icon(IconData data) => Icon(data, size: 32, color: Color(Look.classic ? 0xff6b3a17 : 0xff1c5a8c));
+    Widget icon(IconData data) => Icon(data, size: 32, color: Color(Look.classic ? 0xff6b3a17 : 0xff1e6cdb));
     Widget picture(String file) => ClipRRect(
           borderRadius: BorderRadius.circular(30),
           child: Image.asset(Look.art('$file.jpg'),
