@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'app_settings.dart';
+import 'events/islamic_events.dart';
 import 'prayer_calculator.dart';
 
 /// ألوان الواجهة في الوضعين الفاتح والمظلم.
@@ -107,15 +108,8 @@ String hijriDate(DateTime date) {
     'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى',
     'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة',
   ];
-  final days = DateTime.utc(date.year, date.month, date.day)
-      .difference(DateTime.utc(622, 7, 19))
-      .inDays;
-  int start(int y) => 354 * (y - 1) + (3 + 11 * y) ~/ 30;
-  var year = (30 * days + 10646) ~/ 10631;
-  final dayOfYear = days - start(year);
-  final month = math.min(11, (dayOfYear / 29.5).floor());
-  final day = dayOfYear - (29.5 * month).ceil() + 1;
-  return '$day ${tr(months[month])} $year';
+  final h = hijriOf(date);
+  return '${h.day} ${tr(months[h.month - 1])} ${h.year}';
 }
 
 /// زاوية القبلة بالدرجات من الشمال الحقيقي.

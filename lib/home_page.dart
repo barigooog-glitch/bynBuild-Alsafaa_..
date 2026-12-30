@@ -10,6 +10,7 @@ import 'adhkar_page.dart';
 import 'app_settings.dart';
 import 'qibla_page.dart';
 import 'quran_page.dart';
+import 'events/news_ticker.dart';
 import 'extras.dart';
 import 'library/library_page.dart';
 import 'settings_page.dart';
@@ -169,8 +170,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(14, top + 10, 14, 100),
-          child: Row(
+          // مجموع الشريط والمسافتين 100 كما كان، فلا يتحرك باقي الصفحة.
+          padding: EdgeInsets.fromLTRB(14, top + 10, 14, 40),
+          child: Column(children: [
+            Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(width: 48),
@@ -201,6 +204,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
             ],
           ),
+            const SizedBox(height: 8),
+            NewsTicker(now: DateTime.now(), lang: lang),
+          ]),
         ),
       ],
     );
