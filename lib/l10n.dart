@@ -10,6 +10,16 @@ String tr(String key, [Object? arg]) {
 }
 
 const _t = <String, List<String>>{
+  'مساعد الصفا': ['Al-Safa assistant', 'Assistant Al-Safa'],
+  'اسأل عن تفسير': ['Ask about tafsir', 'Questions de tafsir'],
+  'مسح المحادثة': ['Clear chat', 'Effacer la discussion'],
+  'المساعد مشغول، انتظر قليلاً ثم أعد المحاولة.': ['Busy, try again shortly.', 'Occupé, réessayez bientôt.'],
+  'مفتاح الخدمة غير مضبوط على الخادم.': ['The server key is not set.', 'Clé du serveur non configurée.'],
+  'تعذر الحصول على رد.': ['Could not get a reply.', 'Impossible d’obtenir une réponse.'],
+  'تعذر الاتصال. تحقق من الإنترنت.': ['Connection failed. Check the internet.', 'Connexion impossible. Vérifiez Internet.'],
+  'يُرسل سؤالك إلى خادم ذكاء اصطناعي، وقد يخطئ. راجع أهل العلم.': ['Your question is sent to an AI server, which can be wrong. Ask a scholar.', 'Votre question est envoyée à un serveur d’IA, qui peut se tromper.'],
+  'المصادر المرسلة': ['Sources sent', 'Sources envoyées'],
+  'اسأل عن تفسير أو معنى كلمة...': ['Ask about a verse or word…', 'Verset ou mot…'],
   'القرآن': ['Quran', 'Coran'],
   'القبلة': ['Qibla', 'Qibla'],
   'اختر المؤذن': ['Choose a muezzin', 'Choisir le muezzin'],

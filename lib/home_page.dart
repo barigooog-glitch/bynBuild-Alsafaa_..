@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import 'adhan_page.dart';
+import 'ai/ai_chat_screen.dart';
 import 'adhkar_page.dart';
 import 'app_settings.dart';
 import 'qibla_page.dart';
@@ -456,6 +457,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 () => _open(const LibraryPage())),
             tile('متابعة العبادات', 'سجلك اليومي', asset('ic_worship.png'),
                 () => _open(const WorshipPage())),
+          ],
+        ),
+        Row(
+          children: [
+            tile('مساعد الصفا', 'اسأل عن تفسير', icon(Icons.auto_awesome),
+                () => _open(const AiChatScreen())),
           ],
         ),
       ],
