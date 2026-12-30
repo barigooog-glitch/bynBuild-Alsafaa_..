@@ -34,6 +34,9 @@ class TasbihState {
   int selected = 0, total = 0, step = 0, stepCount = 0;
   bool sequence = false, vibrate = true, sound = false;
 
+  /// لون الحبات (فهرس في قائمة ألوان الشاشة).
+  int bead = 0;
+
   List<Dhikr> get all => [...builtInDhikr, ...custom];
   Dhikr get current => all[sequence ? step : selected];
   int get count => sequence ? stepCount : _counts[current.text] ?? 0;
@@ -71,6 +74,9 @@ class TasbihState {
     sequence = false;
     selected = i.clamp(0, all.length - 1);
   }
+
+  /// ينتقل إلى الذكر التالي، ويعود إلى الأول بعد الأخير.
+  void next() => select(((sequence ? step : selected) + 1) % all.length);
 
   void startSequence() {
     sequence = true;
@@ -145,6 +151,7 @@ class TasbihState {
         'sequence': sequence,
         'vibrate': vibrate,
         'sound': sound,
+        'bead': bead,
       });
 
   /// بيانات تالفة أو مفقودة تعطي حالة جديدة.
@@ -166,6 +173,7 @@ class TasbihState {
       s.sequence = m['sequence'] == true;
       s.vibrate = m['vibrate'] != false;
       s.sound = m['sound'] == true;
+      s.bead = m['bead'] as int? ?? 0;
       return s;
     } catch (_) {
       return TasbihState();

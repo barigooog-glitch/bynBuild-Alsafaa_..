@@ -57,4 +57,17 @@ void main() {
     expect(s.lastDays(day), [0, 0, 0, 0, 1, 1, 0]);
     expect(s.streak(DateTime(2027, 1, 5)), 0);
   });
+
+  test('next wraps around, and the bead colour is saved', () {
+    final s = TasbihState()..select(builtInDhikr.length - 1);
+    s.next();
+    expect(s.selected, 0);
+    s
+      ..startSequence()
+      ..next();
+    expect(s.sequence, isFalse);
+    expect(s.selected, 1);
+    s.bead = 3;
+    expect(TasbihState.decode(s.encode()).bead, 3);
+  });
 }

@@ -251,6 +251,12 @@ const _t = <String, List<String>>{
   'الدورات: {}': ['Rounds: {}', 'Tours : {}'],
   'تراجع': ['Undo', 'Annuler'],
   'تصفير': ['Reset', 'Remise à zéro'],
+  'اضغط أو اسحب للعد': ['Tap or swipe to count', 'Touchez ou glissez pour compter'],
+  'الجولات: {}': ['Rounds: {}', 'Tours : {}'],
+  'لون الحبات': ['Bead colour', 'Couleur des perles'],
+  'اختيار الذكر': ['Choose dhikr', 'Choisir le dhikr'],
+  'الإحصاءات': ['Statistics', 'Statistiques'],
+  'الذكر التالي': ['Next dhikr', 'Dhikr suivant'],
   'الاهتزاز عند الأذان': ['Vibrate at adhan', 'Vibrer à l’adhan'],
   'مرة واحدة عند دخول وقت كل صلاة': ['Once when each prayer time starts', 'Une fois au début de chaque prière'],
 };
