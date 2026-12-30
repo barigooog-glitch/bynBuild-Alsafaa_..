@@ -12,6 +12,7 @@ import 'qibla_page.dart';
 import 'quran_page.dart';
 import 'extras.dart';
 import 'settings_page.dart';
+import 'tasbih/tasbih_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -116,7 +117,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   const SizedBox(height: 10),
                   _actions(look),
                   const SizedBox(height: 10),
-                  _assistantCard(look),
+                  _featureCard(look, Icons.auto_awesome, 'المساعد الإسلامي الذكي',
+                      'اسأل واطّلع على الأدلة', const AssistantPage()),
+                  const SizedBox(height: 10),
+                  _featureCard(look, Icons.touch_app, 'المسبحة الإلكترونية',
+                      'عدّاد وأهداف وإحصاءات', const TasbihPage()),
                   const SizedBox(height: 10),
                   _grid(look),
                 ],
@@ -380,12 +385,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _assistantCard(Look look) => Panel(
-        onTap: () => _open(const AssistantPage()),
+  Widget _featureCard(Look look, IconData icon, String title, String subtitle,
+          Widget page) =>
+      Panel(
+        onTap: () => _open(page),
         child: Row(
           children: [
-            const GlowBadge(
-              child: Icon(Icons.auto_awesome, size: 30, color: Color(0xff6b3a17)),
+            GlowBadge(
+              child: Icon(icon, size: 30, color: const Color(0xff6b3a17)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -393,14 +400,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    tr('المساعد الإسلامي الذكي'),
+                    tr(title),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: look.ink,
                     ),
                   ),
                   Text(
-                    tr('اسأل واطّلع على الأدلة'),
+                    tr(subtitle),
                     style: TextStyle(fontSize: 11, color: look.ink),
                   ),
                 ],
