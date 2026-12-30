@@ -17,6 +17,7 @@ import org.json.JSONObject
 
 class MainActivity : FlutterActivity() {
     private var pickResult: MethodChannel.Result? = null
+    private var notificationResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -46,7 +47,10 @@ class MainActivity : FlutterActivity() {
                 result.success(locate)
                 return
             }
-            "requestNotifications" -> requestNotifications()
+            "requestNotifications" -> {
+                requestNotifications(result)
+                return
+            }
             "testNotification" -> Notifications.test(this)
             "testAdhan" -> AdhanService.play(this, Store.t(this, "(تجربة)", "(test)", "(test)"))
             "stopAdhan" -> AdhanService.stop(this)
@@ -156,12 +160,25 @@ class MainActivity : FlutterActivity() {
         }.start()
     }
 
-    private fun requestNotifications() {
+    /** لا يردّ إلا بعد إغلاق نافذة الإذن، حتى لا تتصادم مع نافذة إذن الموقع. */
+    private fun requestNotifications(result: MethodChannel.Result) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            notificationResult == null
         ) {
+            notificationResult = result
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
+        } else {
+            result.success(null)
         }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        // تحتاجه إضافة الموقع لتستلم نتيجة إذنها.
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != NOTIFICATION_REQUEST) return
+        notificationResult?.success(null)
+        notificationResult = null
     }
 
     private fun openSettings(action: String) {

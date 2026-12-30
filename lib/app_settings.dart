@@ -154,6 +154,15 @@ class AppSettings extends ChangeNotifier {
     await save();
   }
 
+  /// تحديد تلقائي مرة واحدة فقط عند أول تشغيل، حتى لا تتكرر رسالة تشغيل الموقع.
+  /// من يحدّث من نسخة سابقة (له إعدادات محفوظة) لا يُطلب منه من جديد.
+  Future<void> locateOnFirstRun() async {
+    if (_prefs.getBool('locatedOnce') ?? _prefs.containsKey('lat')) return;
+    // تُحفظ العلامة قبل الطلب: الرفض لا يعيد الرسالة في المرة القادمة.
+    await _prefs.setBool('locatedOnce', true);
+    await locate();
+  }
+
   Future<void> locate() async {
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {

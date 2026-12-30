@@ -40,7 +40,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         await nativeChannel.invokeMethod<void>('requestNotifications');
         await settings.sync();
         final asked = await _askedToLocate();
-        if (asked || settings.autoLocate) await settings.locate();
+        if (asked) {
+          await settings.locate();
+        } else {
+          await settings.locateOnFirstRun();
+        }
       });
 
   /// هل فُتح التطبيق بزر «تحديث الموقع» في الإشعار؟
