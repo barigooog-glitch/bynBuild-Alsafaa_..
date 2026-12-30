@@ -17,32 +17,47 @@ class Look {
   final bool dark;
 
   static bool get classic => AppSettings.instance.classic;
+  static bool get green => AppSettings.instance.skin == 'green';
 
   /// لون التمييز: أزرق في المظهر الأصلي وبني في القديم.
   static Color get brown =>
-      classic ? const Color(0xff9a5f2c) : const Color(0xff1e6cdb);
+      Color(classic ? 0xff9a5f2c : (green ? 0xff16804a : 0xff1e6cdb));
 
   static LinearGradient get gradient => LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: classic
             ? const [Color(0xffa96c35), Color(0xff6b3a17)]
-            : const [Color(0xff1e6cdb), Color(0xff1550a8)],
+            : green
+                ? const [Color(0xff16804a), Color(0xff0d5a33)]
+                : const [Color(0xff1e6cdb), Color(0xff1550a8)],
       );
 
   /// مسار صورة حسب المظهر.
   static String art(String file) =>
-      classic ? 'assets/images/$file' : 'assets/images/blue/$file';
+      classic
+          ? 'assets/images/$file'
+          : 'assets/images/${green ? 'green' : 'blue'}/$file';
+
+  /// مجلد أيقونات بلونين: أزرق، أو أخضر في الوضع الأخضر.
+  static String folder(String name) =>
+      'assets/images/$name${green ? '_green' : ''}';
 
   Color get background => Color(classic
       ? (dark ? 0xff1b140f : 0xffead6c2)
-      : (dark ? 0xff081522 : 0xffeaf4fb));
+      : green
+          ? (dark ? 0xff08180f : 0xffeaf6ee)
+          : (dark ? 0xff081522 : 0xffeaf4fb));
   Color get card => Color(classic
       ? (dark ? 0xff33261c : 0xfffaeee2)
-      : (dark ? 0xff122a44 : 0xfff8fcff));
+      : green
+          ? (dark ? 0xff102a1c : 0xfff8fdf9)
+          : (dark ? 0xff122a44 : 0xfff8fcff));
   Color get ink => Color(classic
       ? (dark ? 0xfffbead8 : 0xff3d210f)
-      : (dark ? 0xffe6f2fb : 0xff123456));
+      : green
+          ? (dark ? 0xffe4f5ea : 0xff103d27)
+          : (dark ? 0xffe6f2fb : 0xff123456));
 }
 
 /// ثيم صفحات القرآن: يبقى كما كان مهما تغير مظهر التطبيق.
@@ -147,10 +162,14 @@ class GlowBadge extends StatelessWidget {
           gradient: RadialGradient(
               colors: Look.classic
                   ? const [Color(0xffffedbd), Color(0xffe0a13a)]
-                  : const [Color(0xffffffff), Color(0xffd5eaf7)]),
+                  : Look.green
+                      ? const [Color(0xffffffff), Color(0xffd5f2df)]
+                      : const [Color(0xffffffff), Color(0xffd5eaf7)]),
           boxShadow: [
             BoxShadow(
-                color: Color(Look.classic ? 0x99ffc247 : 0x551e6cdb),
+                color: Look.classic
+                    ? const Color(0x99ffc247)
+                    : Look.brown.withValues(alpha: .33),
                 blurRadius: 14,
                 spreadRadius: 1),
           ],

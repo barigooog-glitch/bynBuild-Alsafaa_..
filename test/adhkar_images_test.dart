@@ -11,6 +11,8 @@ void main() {
     for (var i = 0; i <= data.length; i++) {
       expect(File('assets/images/adhkar/$i.png').existsSync(), isTrue,
           reason: '$i');
+      expect(File('assets/images/adhkar_green/$i.png').existsSync(), isTrue,
+          reason: 'green $i');
     }
   });
 }

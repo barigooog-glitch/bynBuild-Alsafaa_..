@@ -52,8 +52,8 @@ class _WorshipPageState extends State<WorshipPage> {
 
   String _label(DateTime d) => '${d.day}/${d.month}';
 
-  Color get _blue =>
-      Look.classic ? Look.brown : const Color(0xff1e6cdb);
+  /// لون الواجهة المختارة.
+  Color get _blue => Look.brown;
 
   BoxDecoration _box(Look look, double radius) => BoxDecoration(
         color: look.card.withValues(alpha: .92),
@@ -88,7 +88,8 @@ class _WorshipPageState extends State<WorshipPage> {
           child: ExcludeSemantics(
             child: Opacity(
               opacity: look.dark ? .35 : .8,
-              child: Image.asset('assets/images/worship/header.png', height: 110),
+              child: Image.asset('${Look.folder('worship')}/header.png',
+                  height: 110),
             ),
           ),
         ),
@@ -148,9 +149,10 @@ class _WorshipPageState extends State<WorshipPage> {
                 const EdgeInsetsDirectional.only(start: 8, end: 16),
             secondary: CircleAvatar(
               radius: 24,
-              backgroundColor: const Color(0xffe3effd),
+              backgroundColor:
+                  Color(Look.green ? 0xffe3f6ea : 0xffe3effd),
               child: Image.asset(
-                  'assets/images/worship/${_icons[item] ?? 'prayer'}.png',
+                  '${Look.folder('worship')}/${_icons[item] ?? 'prayer'}.png',
                   width: 36,
                   height: 36),
             ),

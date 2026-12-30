@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app_settings.dart';
+import 'extras.dart';
 import 'home_page.dart';
 
 Future<void> main() async {
@@ -22,7 +23,7 @@ class AlSafaApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) {
-        final seed = Color(settings.classic ? settings.seed : 0xff1e6cdb);
+        final seed = settings.classic ? Color(settings.seed) : Look.brown;
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           onGenerateTitle: (_) => 'AL SAFA',
@@ -40,7 +41,9 @@ class AlSafaApp extends StatelessWidget {
                 primary: settings.classic ? null : seed,
                 onPrimary: settings.classic ? null : Colors.white),
             scaffoldBackgroundColor:
-                Color(settings.classic ? 0xfffff8ea : 0xffeaf4fb),
+                Color(settings.classic
+                ? 0xfffff8ea
+                : (Look.green ? 0xffeaf6ee : 0xffeaf4fb)),
           ),
           darkTheme: ThemeData(
             colorScheme: ColorScheme.fromSeed(
@@ -48,7 +51,9 @@ class AlSafaApp extends StatelessWidget {
               brightness: Brightness.dark,
             ),
             scaffoldBackgroundColor:
-                settings.classic ? null : const Color(0xff081522),
+                settings.classic
+                ? null
+                : Color(Look.green ? 0xff08180f : 0xff081522),
           ),
           home: const HomePage(),
         );

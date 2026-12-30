@@ -23,7 +23,8 @@ class AppSettings extends ChangeNotifier {
   double fontScale = 1;
 
   /// المظهر البني القديم؛ الأزرق هو الأصلي.
-  bool classic = false;
+  String skin = 'blue'; // blue أو green أو brown
+  bool get classic => skin == 'brown';
   bool persistent = true;
   bool silent = true;
 
@@ -45,7 +46,8 @@ class AppSettings extends ChangeNotifier {
         (_prefs.getBool('dark') == true ? 2 : 0)];
     seed = _prefs.getInt('seed') ?? 0xffc98a1b;
     fontScale = _prefs.getDouble('fontScale') ?? 1;
-    classic = _prefs.getBool('classic') ?? false;
+    skin = _prefs.getString('skin') ??
+        (_prefs.getBool('classic') == true ? 'brown' : 'blue');
     persistent = _prefs.getBool('persistent') ?? true;
     silent = _prefs.getBool('silent') ?? true;
     vibrate = _prefs.getBool('vibrate') ?? false;
@@ -67,7 +69,7 @@ class AppSettings extends ChangeNotifier {
     await _prefs.setInt('themeMode', themeMode.index);
     await _prefs.setInt('seed', seed);
     await _prefs.setDouble('fontScale', fontScale);
-    await _prefs.setBool('classic', classic);
+    await _prefs.setString('skin', skin);
     await _prefs.setBool('persistent', persistent);
     await _prefs.setBool('silent', silent);
     await _prefs.setBool('vibrate', vibrate);
@@ -88,7 +90,7 @@ class AppSettings extends ChangeNotifier {
     themeMode = ThemeMode.system;
     seed = 0xffc98a1b;
     fontScale = 1;
-    classic = false;
+    skin = 'blue';
     persistent = true;
     silent = true;
     vibrate = false;

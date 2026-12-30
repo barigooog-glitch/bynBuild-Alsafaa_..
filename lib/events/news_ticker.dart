@@ -3,9 +3,11 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../extras.dart';
+
 import 'islamic_events.dart';
 
-const _ink = Color(0xff12386b);
+Color get _ink => Color(Look.green ? 0xff0f4a2c : 0xff12386b);
 
 /// شريط زجاجي يعرض المناسبات واحدة تلو الأخرى: تدخل من اليمين وتخرج يساراً.
 class NewsTicker extends StatefulWidget {
@@ -90,7 +92,7 @@ class _NewsTickerState extends State<NewsTicker> {
                   child: Text(
                     e.text,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: _ink,
                         fontSize: 14,
                         height: 1.3,

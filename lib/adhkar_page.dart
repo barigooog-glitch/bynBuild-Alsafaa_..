@@ -1,4 +1,5 @@
 import 'l10n.dart';
+import 'extras.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -38,7 +39,7 @@ class AdhkarPage extends StatelessWidget {
                   ),
                   child: ListTile(
                     // الصورة رقمها هو ترتيب العنوان (0 للتسبيح).
-                    leading: Image.asset('assets/images/adhkar/$i.png',
+                    leading: Image.asset('${Look.folder('adhkar')}/$i.png',
                         width: 52, height: 52, cacheWidth: 160),
                     title: Text(tr('${c['category']}')),
                     trailing: const Icon(Icons.chevron_right),

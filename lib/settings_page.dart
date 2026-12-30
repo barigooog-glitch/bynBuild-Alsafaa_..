@@ -129,12 +129,24 @@ class _SettingsPageState extends State<SettingsPage> {
               onSelectionChanged: (v) => _change(() => lang = v.first),
             ),
           ]),
+          _section(Icons.color_lens, 'اختر واجهة تطبيقك', [
+            for (final (skin, label, color) in const [
+              ('blue', 'الوضع الأزرق', Color(0xff1e6cdb)),
+              ('green', 'الوضع الأخضر', Color(0xff16804a)),
+              ('brown', 'الوضع البني', Color(0xff9a5f2c)),
+            ])
+              ListTile(
+                leading: CircleAvatar(backgroundColor: color, radius: 16),
+                title: Text(tr(label)),
+                trailing: settings.skin == skin
+                    ? Icon(Icons.check_circle, color: color)
+                    : null,
+                selected: settings.skin == skin,
+                selectedColor: color,
+                onTap: () => _change(() => settings.skin = skin),
+              ),
+          ]),
           _section(Icons.palette, 'المظهر والتصميم', [
-          SwitchListTile(
-            title: Text(tr('المظهر البني القديم')),
-            value: settings.classic,
-            onChanged: (v) => _change(() => settings.classic = v),
-          ),
           SegmentedButton<ThemeMode>(
             segments: [
               ButtonSegment(value: ThemeMode.system, label: Text(tr('تلقائي'))),
