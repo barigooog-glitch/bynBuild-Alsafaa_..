@@ -13,6 +13,9 @@ android/key.properties
 *.jks
 *.keystore
 
+# downloaded at build time
+assets/library/*.json
+
 # IDE
 .idea/
 *.iml

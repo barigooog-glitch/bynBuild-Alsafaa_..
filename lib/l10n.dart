@@ -10,6 +10,23 @@ String tr(String key, [Object? arg]) {
 }
 
 const _t = <String, List<String>>{
+  'المكتبة الإسلامية': ['Islamic library', 'Bibliothèque islamique'],
+  'متابعة العبادات': ['Worship tracker', 'Suivi des adorations'],
+  'البحث داخل المحتوى': ['Search the content', 'Rechercher dans le contenu'],
+  'لا توجد نتائج': ['No results', 'Aucun résultat'],
+  'المحتوى غير متوفر في هذه النسخة': ['Not available in this build', 'Indisponible dans cette version'],
+  'السيرة النبوية': ['Prophet’s biography', 'Biographie du Prophète'],
+  'قصص الأنبياء': ['Stories of the prophets', 'Récits des prophètes'],
+  'الأربعون النووية': ['Nawawi’s Forty', 'Les Quarante de Nawawi'],
+  'الأحاديث القدسية': ['Hadith Qudsi', 'Hadiths Qudsi'],
+  'اليوم السابق': ['Previous day', 'Jour précédent'],
+  'اليوم التالي': ['Next day', 'Jour suivant'],
+  'ورد القرآن': ['Quran reading', 'Lecture du Coran'],
+  'أذكار الصباح': ['Morning adhkar', 'Invocations du matin'],
+  'أذكار المساء': ['Evening adhkar', 'Invocations du soir'],
+  'الوتر': ['Witr', 'Witr'],
+  'الصيام': ['Fasting', 'Jeûne'],
+  'الصدقة': ['Charity', 'Aumône'],
   'الصفى الإسلامي': ['Al-Safa Islamic', 'Al-Safa Islamique'],
   'بالصلاة .. نرتقي': ['Rise through prayer', 'S’élever par la prière'],
   'الفجر': ['Fajr', 'Fajr'],

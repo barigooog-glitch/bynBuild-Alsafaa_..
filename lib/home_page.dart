@@ -11,8 +11,10 @@ import 'assistant/assistant_page.dart';
 import 'qibla_page.dart';
 import 'quran_page.dart';
 import 'extras.dart';
+import 'library/library_page.dart';
 import 'settings_page.dart';
 import 'tasbih/tasbih_page.dart';
+import 'worship/worship_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -522,20 +524,55 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     void toTop() => _scroll.animateTo(0,
         duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
 
+    Widget section(String icon, String label, Widget page) => Expanded(
+          child: InkWell(
+            onTap: () => _open(page),
+            borderRadius: BorderRadius.circular(18),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset('assets/images/ic_$icon.png',
+                      width: 34, height: 34),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(tr(label),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, color: look.ink)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
     return Material(
       color: look.card,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(6),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              item(Icons.mosque, 'الصلوات', toTop),
-              item(Icons.volume_up, 'أصوات الأذان', () => _open(const AdhanPage())),
-              item(Icons.home, 'الرئيسية', toTop, active: true),
-              item(Icons.settings, 'الإعدادات', _openSettings),
-              item(Icons.auto_awesome, 'الأذكار',
-                  () => _open(const AdhkarPage())),
+              Row(children: [
+                section('library', 'المكتبة الإسلامية', const LibraryPage()),
+                section('worship', 'متابعة العبادات', const WorshipPage()),
+              ]),
+              Row(
+              children: [
+                item(Icons.mosque, 'الصلوات', toTop),
+                item(Icons.volume_up, 'أصوات الأذان', () => _open(const AdhanPage())),
+                item(Icons.home, 'الرئيسية', toTop, active: true),
+                item(Icons.settings, 'الإعدادات', _openSettings),
+                item(Icons.auto_awesome, 'الأذكار',
+                    () => _open(const AdhkarPage())),
+              ],
+            ),
             ],
           ),
         ),

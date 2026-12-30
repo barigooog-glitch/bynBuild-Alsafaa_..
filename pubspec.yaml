@@ -1,7 +1,7 @@
 name: al_safa
 description: تطبيق الصفى الإسلامي - مواقيت الصلاة والإشعارات والأذان
 publish_to: 'none'
-version: 1.13.0+15
+version: 1.14.0+16
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
@@ -26,6 +26,7 @@ flutter:
     - assets/images/
     - assets/data/
     - assets/quran/
+    - assets/library/
   fonts:
     - family: Hafs
       fonts:

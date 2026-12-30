@@ -25,6 +25,7 @@ jobs:
           channel: stable
           cache: true
 
+      - run: bash tool/fetch_library.sh
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
