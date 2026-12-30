@@ -1,4 +1,26 @@
-# الصفى الإسلامي – الإصدار 1.8.0
+# الصفى الإسلامي – الإصدار 1.12.0
+
+## جديد 1.12.0: المساعد الإسلامي الذكي
+يعمل عبر خادم وسيط (`server/worker.js`) يحفظ مفتاح Gemini، فلا يدخل المفتاح في ملف APK.
+
+### تفعيله (مرة واحدة، من المتصفح)
+1. أنشئ مفتاحاً من Google AI Studio: aistudio.google.com/apikey
+2. في dash.cloudflare.com: Workers & Pages ثم Create ثم Worker (قالب Hello World) ثم Deploy.
+3. اضغط Edit code، احذف الموجود، الصق محتوى `server/worker.js`، ثم Deploy.
+4. في Settings ثم Variables and Secrets أضف Secret باسم `GEMINI_API_KEY` وضع المفتاح.
+5. انسخ رابط الخادم (ينتهي بـ `.workers.dev`).
+6. في GitHub: Settings ثم Secrets and variables ثم Actions ثم Variables ثم New variable:
+   الاسم `ASSISTANT_URL` والقيمة هي الرابط.
+7. أعد البناء من Actions (Run workflow).
+
+بدون الخطوة 6 يُبنى التطبيق ويظهر في المساعد أنه غير مفعّل.
+
+### تنبيهات
+- في الحصة المجانية قد تستعمل Google الأسئلة لتحسين منتجاتها، والحصة محدودة. راجع ai.google.dev/pricing
+- رابط الخادم يمكن استخراجه من التطبيق. الحد المؤقت (6 أسئلة في الدقيقة لكل عنوان) تقريبي.
+- راقب الاستهلاك قبل تفعيل أي دفع.
+- نص الآيات والتفسير من ملفات التطبيق. الأحاديث والشرح من الذكاء الاصطناعي وقد تخطئ.
+- إذا أوقفت Google النموذج، أضف متغيراً `GEMINI_MODEL` في الخادم باسم نموذج أحدث.
 
 ## جديد 1.9.0: المصحف
 - النص والخط: مجمع الملك فهد (حفص v18) عبر github.com/thetruetruth/quran-data-kfgqpc

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'adhan_page.dart';
 import 'adhkar_page.dart';
 import 'app_settings.dart';
+import 'assistant/assistant_page.dart';
 import 'qibla_page.dart';
 import 'quran_page.dart';
 import 'extras.dart';
@@ -114,6 +115,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   _timesRow(look, now, times, next.key),
                   const SizedBox(height: 10),
                   _actions(look),
+                  const SizedBox(height: 10),
+                  _assistantCard(look),
                   const SizedBox(height: 10),
                   _grid(look),
                 ],
@@ -376,6 +379,37 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       ],
     );
   }
+
+  Widget _assistantCard(Look look) => Panel(
+        onTap: () => _open(const AssistantPage()),
+        child: Row(
+          children: [
+            const GlowBadge(
+              child: Icon(Icons.auto_awesome, size: 30, color: Color(0xff6b3a17)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('المساعد الإسلامي الذكي'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: look.ink,
+                    ),
+                  ),
+                  Text(
+                    tr('اسأل واطّلع على الأدلة'),
+                    style: TextStyle(fontSize: 11, color: look.ink),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Look.brown),
+          ],
+        ),
+      );
 
   Widget _grid(Look look) {
     Widget tile(String title, String subtitle, Widget art, VoidCallback onTap) =>
