@@ -49,7 +49,7 @@ object Notifications {
         )
         manager(context).createNotificationChannel(adhan)
         channel(PRAYER_SILENT, Store.t(context, "تنبيهات الصلاة الصامتة", "Silent prayer alerts", "Alertes silencieuses"), NotificationManager.IMPORTANCE_DEFAULT, true)
-        channel(TEST, Store.t(context, "اختبار الصفى", "Al-Safa test", "Test Al-Safa"), NotificationManager.IMPORTANCE_DEFAULT, true)
+        channel(TEST, Store.t(context, "اختبار AL SAFA", "AL SAFA test", "Test AL SAFA"), NotificationManager.IMPORTANCE_DEFAULT, true)
     }
 
     fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
@@ -96,7 +96,7 @@ object Notifications {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
         if (shown == null) {
-            return builder.setContentTitle(Store.t(context, "الصفى الإسلامي", "Al-Safa Islamic", "Al-Safa Islamique"))
+            return builder.setContentTitle("AL SAFA")
                 .setContentText(Store.t(context, "افتح التطبيق لتحديث المواقيت", "Open the app to update times", "Ouvrez l’application pour actualiser")).build()
         }
         val date = Date(shown.time)
@@ -121,7 +121,7 @@ object Notifications {
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(views)
             .setCustomBigContentView(views)
-            .addAction(0, Store.t(context, "افتح الصفى", "Open Al-Safa", "Ouvrir Al-Safa"), openApp(context))
+            .addAction(0, Store.t(context, "افتح AL SAFA", "Open AL SAFA", "Ouvrir AL SAFA"), openApp(context))
             .addAction(0, Store.t(context, "تحديث الموقع", "Update location", "Actualiser la position"), updateLocation(context))
             .build()
     }
@@ -137,7 +137,7 @@ object Notifications {
             PRAYER_ID,
             builder(context, channel)
                 .setContentTitle(Store.prayerTitle(context, name))
-                .setContentText(Store.t(context, "الصفى الإسلامي", "Al-Safa Islamic", "Al-Safa Islamique"))
+                .setContentText("AL SAFA")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .build(),
@@ -149,7 +149,7 @@ object Notifications {
         manager(context).notify(
             TEST_ID,
             builder(context, TEST)
-                .setContentTitle(Store.t(context, "الصفى الإسلامي", "Al-Safa Islamic", "Al-Safa Islamique"))
+                .setContentTitle("AL SAFA")
                 .setContentText(Store.t(context, "هذا إشعار اختباري", "This is a test notification", "Ceci est une notification de test"))
                 .setAutoCancel(true)
                 .build(),

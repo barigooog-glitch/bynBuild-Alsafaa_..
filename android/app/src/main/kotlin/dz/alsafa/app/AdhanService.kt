@@ -35,7 +35,7 @@ class AdhanService : Service() {
         )
         val notification = Notifications.builder(this, Notifications.ADHAN)
             .setContentTitle(Store.prayerTitle(this, name))
-            .setContentText(Store.t(this, "الصفى الإسلامي", "Al-Safa Islamic", "Al-Safa Islamique"))
+            .setContentText("AL SAFA")
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDeleteIntent(stop)

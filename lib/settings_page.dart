@@ -78,7 +78,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void _url(String url) => _call('openUrl', {'url': url});
 
   void _mail(String subject) => _url(
-      'mailto:$contactEmail?subject=${Uri.encodeComponent('Al-Safa: ${tr(subject)}')}');
+      'mailto:$contactEmail?subject=${Uri.encodeComponent('AL SAFA: ${tr(subject)}')}');
 
   void _info(String title, String text) => showDialog<void>(
         context: context,
@@ -297,12 +297,12 @@ class _SettingsPageState extends State<SettingsPage> {
           _section(Icons.info, 'حول التطبيق', [
             _button(
                 Icons.info_outline,
-                'حول الصفى',
-                () => _info('الصفى الإسلامي',
+                'حول AL SAFA',
+                () => _info('AL SAFA',
                     'مواقيت الصلاة والأذان والقرآن والأذكار.')),
             _button(Icons.star, 'قيّم التطبيق', () => _url(storeUrl)),
             _button(Icons.share, 'شارك التطبيق',
-                () => _call('share', {'text': '${tr('تطبيق الصفى الإسلامي')}\n$storeUrl'})),
+                () => _call('share', {'text': '${tr('تطبيق AL SAFA')}\n$storeUrl'})),
             _button(
                 Icons.privacy_tip,
                 'الخصوصية',

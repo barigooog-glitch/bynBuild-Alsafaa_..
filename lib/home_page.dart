@@ -181,14 +181,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 child: Column(
                   children: [
                     Text(
-                      tr('الصفى الإسلامي'),
+                      'AL SAFA',
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
                         color: look.ink,
                       ),
                     ),
-                    Text('Al-Safa', style: TextStyle(color: look.ink)),
+                    const SizedBox(height: 20),
                     Text(
                       tr('بالصلاة .. نرتقي'),
                       style: TextStyle(color: look.ink),

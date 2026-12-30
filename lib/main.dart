@@ -25,7 +25,7 @@ class AlSafaApp extends StatelessWidget {
         final seed = Color(settings.classic ? settings.seed : 0xff1c5a8c);
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          onGenerateTitle: (_) => tr('الصفى الإسلامي'),
+          onGenerateTitle: (_) => 'AL SAFA',
           locale: Locale(lang),
           supportedLocales: const [Locale('ar'), Locale('en'), Locale('fr')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,

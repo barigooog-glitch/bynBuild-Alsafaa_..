@@ -69,7 +69,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
           sources,
           instruction: tr(
               'أجب باختصار، ولا تختلق آية أو حديثاً، وأحِل المسائل الخلافية إلى أهل العلم.'),
-          heading: tr('مصادر من تطبيق الصفى:'),
+          heading: tr('مصادر من تطبيق AL SAFA:'),
         ),
       });
     } catch (e) {
