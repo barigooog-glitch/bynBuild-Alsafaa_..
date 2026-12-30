@@ -201,6 +201,17 @@ class _SettingsPageState extends State<SettingsPage> {
             value: settings.persistent,
             onChanged: (v) => _change(() => settings.persistent = v),
           ),
+          SwitchListTile(
+            secondary: const Icon(Icons.vibration),
+            title: Text(tr('الاهتزاز عند الأذان')),
+            subtitle: Text(tr('مرة واحدة عند دخول وقت كل صلاة')),
+            value: settings.vibrate,
+            onChanged: (v) async {
+              await _change(() => settings.vibrate = v);
+              // تجربة فورية عند التفعيل ليعرف المستخدم شكل الاهتزاز.
+              if (v) await _native('testVibration');
+            },
+          ),
           ListTile(title: Text(tr('الأذان التلقائي لكل صلاة'))),
           for (final p in prayerNames)
             SwitchListTile(

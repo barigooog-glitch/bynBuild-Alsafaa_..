@@ -50,6 +50,7 @@ class MainActivity : FlutterActivity() {
             "testNotification" -> Notifications.test(this)
             "testAdhan" -> AdhanService.play(this, Store.t(this, "(تجربة)", "(test)", "(test)"))
             "stopAdhan" -> AdhanService.stop(this)
+            "testVibration" -> AdhanVibration.play(this)
             "openExactAlarmSettings" -> openExactAlarmSettings()
             "openAppSettings" -> openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             "nearbyMosques" -> startActivity(
@@ -123,6 +124,7 @@ class MainActivity : FlutterActivity() {
             .putString("city", call.argument<String>("city") ?: "")
             .putString("dates", JSONObject(call.argument<Map<String, String>>("dates") ?: emptyMap<String, String>()).toString())
             .putBoolean("silent", call.argument<Boolean>("silent") ?: true)
+            .putBoolean("vibrate", call.argument<Boolean>("vibrate") ?: false)
             .apply()
         PrayerScheduler.scheduleNext(this)
         PrayerForegroundService.apply(this)

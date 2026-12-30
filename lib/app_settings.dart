@@ -26,6 +26,9 @@ class AppSettings extends ChangeNotifier {
   bool classic = false;
   bool persistent = true;
   bool silent = true;
+
+  /// اهتزاز لمرة واحدة عند دخول وقت كل صلاة.
+  bool vibrate = false;
   double latitude = 36.7538;
   double longitude = 3.0588;
   String city = 'الجزائر العاصمة';
@@ -45,6 +48,7 @@ class AppSettings extends ChangeNotifier {
     classic = _prefs.getBool('classic') ?? false;
     persistent = _prefs.getBool('persistent') ?? true;
     silent = _prefs.getBool('silent') ?? true;
+    vibrate = _prefs.getBool('vibrate') ?? false;
     latitude = _prefs.getDouble('lat') ?? latitude;
     longitude = _prefs.getDouble('lon') ?? longitude;
     city = _prefs.getString('city') ?? city;
@@ -66,6 +70,7 @@ class AppSettings extends ChangeNotifier {
     await _prefs.setBool('classic', classic);
     await _prefs.setBool('persistent', persistent);
     await _prefs.setBool('silent', silent);
+    await _prefs.setBool('vibrate', vibrate);
     await _prefs.setDouble('lat', latitude);
     await _prefs.setDouble('lon', longitude);
     await _prefs.setString('city', city);
@@ -86,6 +91,7 @@ class AppSettings extends ChangeNotifier {
     classic = false;
     persistent = true;
     silent = true;
+    vibrate = false;
     for (final p in prayerNames) {
       adhan[p] = true;
       offsets[p] = 0;
@@ -137,6 +143,7 @@ class AppSettings extends ChangeNotifier {
       },
       'persistent': persistent,
       'silent': silent,
+      'vibrate': vibrate,
     });
   }
 

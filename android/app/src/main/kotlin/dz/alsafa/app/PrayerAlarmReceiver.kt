@@ -12,8 +12,11 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val late = System.currentTimeMillis() - time
         if (time != prefs.getLong("last_fired", 0L)) {
             prefs.edit().putLong("last_fired", time).apply()
-            // لا نؤذّن إذا تأخر المنبه كثيراً (الهاتف كان مغلقاً مثلاً).
-            if (late < 15 * 60_000L && intent.getBooleanExtra("adhan", true)) {
+            // لا نؤذّن ولا نهزّ إذا تأخر المنبه كثيراً (الهاتف كان مغلقاً مثلاً).
+            val onTime = late < 15 * 60_000L
+            // الاهتزاز مستقل عن صوت الأذان: يعمل حتى لو أُوقف الصوت لهذه الصلاة.
+            if (onTime && AdhanVibration.enabled(context)) AdhanVibration.play(context)
+            if (onTime && intent.getBooleanExtra("adhan", true)) {
                 try {
                     AdhanService.play(context, name)
                 } catch (_: IllegalStateException) {

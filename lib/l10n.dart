@@ -251,4 +251,6 @@ const _t = <String, List<String>>{
   'الدورات: {}': ['Rounds: {}', 'Tours : {}'],
   'تراجع': ['Undo', 'Annuler'],
   'تصفير': ['Reset', 'Remise à zéro'],
+  'الاهتزاز عند الأذان': ['Vibrate at adhan', 'Vibrer à l’adhan'],
+  'مرة واحدة عند دخول وقت كل صلاة': ['Once when each prayer time starts', 'Une fois au début de chaque prière'],
 };
