@@ -57,6 +57,15 @@ object Notifications {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
+    const val ACTION_LOCATE = "dz.alsafa.app.LOCATE"
+
+    private fun updateLocation(context: Context): PendingIntent = PendingIntent.getActivity(
+        context, 2,
+        Intent(context, MainActivity::class.java).setAction(ACTION_LOCATE)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     fun builder(context: Context, channel: String): NotificationCompat.Builder =
         NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_prayer)
@@ -68,8 +77,12 @@ object Notifications {
     fun persistent(context: Context): Notification {
         createChannels(context)
         val now = System.currentTimeMillis()
-        // الصلاة التي دخل وقتها منذ أقل من 20 دقيقة، وإلا القادمة.
-        val shown = Store.next(context, now - WINDOW)
+        // عدّ تصاعدي منذ الصلاة السابقة حتى منتصف المدة، ثم تنازلي للقادمة.
+        val previous = Store.previous(context, now)
+        val next = Store.next(context, now)
+        val shown = if (previous != null &&
+            (next == null || now - previous.time < (next.time - previous.time) / 2)
+        ) previous else next
         val dismissed = PendingIntent.getBroadcast(
             context, 1,
             Intent(context, BootReceiver::class.java).setAction(BootReceiver.ACTION_RESTORE),
@@ -93,11 +106,9 @@ object Notifications {
         val header = listOf(Store.hijri(context, now), Store.prefs(context).getString("city", "") ?: "")
             .filter { it.isNotEmpty() }.joinToString("  |  ")
         val after = shown.time <= now
-        val red = after || shown.time - now <= WINDOW
+        val red = kotlin.math.abs(shown.time - now) <= WINDOW
         val id = if (red) R.id.red else R.id.normal
         val views = RemoteViews(context.packageName, R.layout.notification_prayer)
-        views.setInt(R.id.root, "setLayoutDirection",
-            Store.t(context, "rtl", "ltr", "ltr").let { if (it == "rtl") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR })
         views.setTextViewText(R.id.header, header)
         views.setTextViewText(R.id.prayer, "${Store.prayerName(context, shown.name)}${Store.t(context, "،", ",", ",")} $clock")
         views.setViewVisibility(R.id.red, if (red) View.VISIBLE else View.GONE)
@@ -109,6 +120,9 @@ object Notifications {
         return builder.setContentTitle(header).setContentText("${Store.prayerName(context, shown.name)}${Store.t(context, "،", ",", ",")} $clock")
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(views)
+            .setCustomBigContentView(views)
+            .addAction(0, Store.t(context, "افتح الصفى", "Open Al-Safa", "Ouvrir Al-Safa"), openApp(context))
+            .addAction(0, Store.t(context, "تحديث الموقع", "Update location", "Actualiser la position"), updateLocation(context))
             .build()
     }
 

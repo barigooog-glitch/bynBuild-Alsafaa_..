@@ -45,6 +45,9 @@ object Store {
         return org.json.JSONObject(prefs(context).getString("dates", "{}") ?: "{}").optString(key)
     }
 
+    fun previous(context: Context, now: Long): Prayer? =
+        alarms(context).lastOrNull { it.time <= now }
+
     fun next(context: Context, after: Long): Prayer? =
         alarms(context).firstOrNull { it.time > after }
 }

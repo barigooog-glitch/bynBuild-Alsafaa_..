@@ -32,9 +32,20 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "sync" -> sync(call)
+            "consumeLocate" -> {
+                val locate = intent?.action == Notifications.ACTION_LOCATE
+                if (locate) intent.action = Intent.ACTION_MAIN
+                result.success(locate)
+                return
+            }
             "requestNotifications" -> requestNotifications()
             "testNotification" -> Notifications.test(this)
             "testAdhan" -> AdhanService.play(this, Store.t(this, "(تجربة)", "(test)", "(test)"))

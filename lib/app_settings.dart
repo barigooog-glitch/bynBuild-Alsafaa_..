@@ -107,10 +107,10 @@ class AppSettings extends ChangeNotifier {
   Future<void> sync() async {
     final now = DateTime.now();
     final alarms = <Map<String, Object>>[];
-    for (var d = 0; d < scheduledDays; d++) {
+    for (var d = -1; d < scheduledDays; d++) {
       final date = DateTime(now.year, now.month, now.day + d);
       for (final entry in timesFor(date).entries) {
-        if (entry.value.isAfter(now.subtract(const Duration(minutes: 20)))) {
+        if (entry.value.isAfter(now.subtract(const Duration(hours: 24)))) {
           alarms.add({
             'name': entry.key,
             'time': entry.value.millisecondsSinceEpoch,

@@ -38,12 +38,22 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<void> _start() => _run(() async {
         await nativeChannel.invokeMethod<void>('requestNotifications');
         await settings.sync();
-        if (settings.autoLocate) await settings.locate();
+        final asked = await _askedToLocate();
+        if (asked || settings.autoLocate) await settings.locate();
       });
+
+  /// هل فُتح التطبيق بزر «تحديث الموقع» في الإشعار؟
+  Future<bool> _askedToLocate() async =>
+      await nativeChannel.invokeMethod<bool>('consumeLocate') ?? false;
+
+  Future<void> _resume() async {
+    if (await _askedToLocate()) await settings.locate();
+    await settings.sync();
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _run(settings.sync);
+    if (state == AppLifecycleState.resumed) _run(_resume);
   }
 
   @override
