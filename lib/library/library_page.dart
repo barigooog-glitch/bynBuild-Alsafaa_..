@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n.dart';
 import '../quran/data.dart';
 import 'content.dart';
+import 'ghazawat_page.dart';
 
 class LibraryPage extends StatefulWidget {
   const LibraryPage({super.key});
@@ -67,6 +68,11 @@ class _LibraryPageState extends State<LibraryPage> {
                         ? Center(child: Text(tr('لا توجد نتائج')))
                         : EntryList(found)
                     : ListView(children: [
+                        ListTile(
+                          leading: const Icon(Icons.auto_stories),
+                          title: const Text(bookTitle),
+                          onTap: () => _open(const GhazawatPage()),
+                        ),
                         for (final s in sections.entries)
                           ListTile(
                             leading: const Icon(Icons.menu_book),
