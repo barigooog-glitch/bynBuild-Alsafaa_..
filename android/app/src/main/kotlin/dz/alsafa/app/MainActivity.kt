@@ -118,12 +118,56 @@ class MainActivity : FlutterActivity() {
                 pickAdhan(result)
                 return
             }
+            "appInfo" -> {
+                result.success(Updater.appInfo(this))
+                return
+            }
+            "scheduleUpdateCheck" -> UpdateCheckJob.schedule(applicationContext, call.argument<String>("repo")!!)
+            "updateDir" -> {
+                result.success(Updater.dir(this).absolutePath)
+                return
+            }
+            "verifyApk" -> {
+                val path = call.argument<String>("path")!!
+                val sha = call.argument<String>("sha256")!!
+                background(result) { Updater.verify(applicationContext, path, sha) }
+                return
+            }
+            "canInstall" -> {
+                result.success(Updater.canInstall(this))
+                return
+            }
+            "openInstallSettings" -> Updater.openInstallSettings(this)
+            "installApk" -> {
+                val path = call.argument<String>("path")!!
+                background(result) {
+                    Updater.install(applicationContext, path)
+                    null
+                }
+                return
+            }
+            "installStatus" -> {
+                result.success(Updater.status)
+                return
+            }
             else -> {
                 result.notImplemented()
                 return
             }
         }
         result.success(null)
+    }
+
+    /** عمل ثقيل خارج خيط الواجهة. */
+    private fun background(result: MethodChannel.Result, work: () -> Any?) {
+        Thread {
+            try {
+                val value = work()
+                runOnUiThread { result.success(value) }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("UPDATE", e.message, null) }
+            }
+        }.start()
     }
 
     private fun sync(call: MethodCall) {

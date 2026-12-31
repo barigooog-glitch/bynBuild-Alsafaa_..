@@ -2,11 +2,16 @@ name: Android release build
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'إنشاء مسودة إصدار (Release) وإرفاق APK بها'
+        type: boolean
+        default: false
   push:
     branches: [main, master]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -31,10 +36,55 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: flutter build apk --release
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/alsafa.jks"
+            echo "ALSAFA_KEYSTORE=$RUNNER_TEMP/alsafa.jks" >> "$GITHUB_ENV"
+            echo "SUFFIX=" >> "$GITHUB_ENV"
+          elif [ "$PUBLISH" = "true" ]; then
+            echo "::error::لا يمكن النشر بدون أسرار التوقيع. راجع UPDATES_AR.md"
+            exit 1
+          else
+            echo "::warning::APK موقّع تجريبياً: للتجربة فقط، لا ترفعه إلى Releases."
+            echo "SUFFIX=-TEST-ONLY" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK
+        env:
+          ALSAFA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          ALSAFA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ALSAFA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          flutter build apk --release --dart-define=UPDATE_REPO="$GITHUB_REPOSITORY"
+          VERSION=$(sed -n 's/^version: *\([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          cp build/app/outputs/flutter-apk/app-release.apk "al-safa-$VERSION$SUFFIX.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: al-safa-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: al-safa-*.apk
           if-no-files-found: error
+
+      - name: Draft GitHub release
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VERSION"
+          APK="al-safa-$VERSION.apk"
+          if DRAFT=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null); then
+            if [ "$DRAFT" != "true" ]; then
+              echo "::error::الإصدار $TAG منشور من قبل. ارفع رقم الإصدار في pubspec.yaml"
+              exit 1
+            fi
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --draft --target "$GITHUB_SHA" \
+              --title "AL SAFA $VERSION" --notes "اكتب مميزات الإصدار هنا."
+          fi

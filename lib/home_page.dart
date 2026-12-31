@@ -15,6 +15,7 @@ import 'extras.dart';
 import 'library/library_page.dart';
 import 'settings_page.dart';
 import 'tasbih/tasbih_page.dart';
+import 'update/update_ui.dart';
 import 'worship/worship_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -34,7 +35,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
-    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _start();
+      checkForUpdate(context, force: true);
+    });
   }
 
   Future<void> _start() => _run(() async {
@@ -59,7 +63,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _run(_resume);
+    if (state == AppLifecycleState.resumed) {
+      _run(_resume);
+      checkForUpdate(context);
+    }
   }
 
   @override

@@ -1,7 +1,7 @@
 name: al_safa
 description: تطبيق الصفى الإسلامي - مواقيت الصلاة والإشعارات والأذان
 publish_to: 'none'
-version: 1.33.0+35
+version: 1.34.0+36
 
 environment:
   sdk: '>=3.5.0 <4.0.0'

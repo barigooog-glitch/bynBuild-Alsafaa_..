@@ -24,3 +24,7 @@ assets/library/*.json
 # OS
 .DS_Store
 Thumbs.db
+
+# signing
+alsafa-signing/
+*.p12

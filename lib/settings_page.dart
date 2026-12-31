@@ -6,6 +6,7 @@ import 'app_links.dart';
 import 'app_settings.dart';
 import 'extras.dart';
 import 'prayer_calculator.dart';
+import 'update/update_ui.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -306,6 +307,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (l.value.isNotEmpty)
                   _button(Icons.link, l.key, () => _url(l.value)),
             ]),
+          _section(Icons.system_update, 'التحديثات', [
+            _button(Icons.refresh, 'التحقق من التحديثات',
+                () => checkForUpdate(context, manual: true)),
+          ]),
           _section(Icons.info, 'حول التطبيق', [
             _button(
                 Icons.info_outline,
