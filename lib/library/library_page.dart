@@ -73,6 +73,14 @@ class _LibraryPageState extends State<LibraryPage> {
                           title: const Text(bookTitle),
                           onTap: () => _open(const GhazawatPage()),
                         ),
+                        ListTile(
+                          leading: const Icon(Icons.auto_stories),
+                          title: const Text('السيرة النبوية المفصلة'),
+                          onTap: () => _open(const GhazawatPage(
+                              title: 'السيرة النبوية المفصلة',
+                              asset: 'assets/data/seerah.json',
+                              tag: 'seera')),
+                        ),
                         for (final s in sections.entries)
                           ListTile(
                             leading: const Icon(Icons.menu_book),

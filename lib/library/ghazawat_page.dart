@@ -25,7 +25,12 @@ Widget _page(String title, Widget body, [List<Widget>? actions]) => Directionali
     );
 
 class GhazawatPage extends StatefulWidget {
-  const GhazawatPage({super.key});
+  const GhazawatPage(
+      {super.key,
+      this.title = bookTitle,
+      this.asset = 'assets/data/ghazawat.json',
+      this.tag = 'ghz'});
+  final String title, asset, tag;
   @override
   State<GhazawatPage> createState() => _GhazawatState();
 }
@@ -43,7 +48,7 @@ class _GhazawatState extends State<GhazawatPage> {
   }
 
   Future<void> _load() async {
-    final source = await rootBundle.loadString('assets/data/ghazawat.json');
+    final source = await rootBundle.loadString(widget.asset);
     final p = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
@@ -55,7 +60,7 @@ class _GhazawatState extends State<GhazawatPage> {
 
   Future<void> _open(int i, [double offset = 0]) async {
     await Navigator.push(context,
-        MaterialPageRoute<void>(builder: (_) => _Chapter(chapters[i], offset, prefs!)));
+        MaterialPageRoute<void>(builder: (_) => _Chapter(chapters[i], offset, prefs!, widget.tag)));
     if (mounted) setState(() {});
   }
 
@@ -74,9 +79,9 @@ class _GhazawatState extends State<GhazawatPage> {
   @override
   Widget build(BuildContext context) {
     final q = normalize(query.trim());
-    final last = prefs?.getString('ghz_last');
+    final last = prefs?.getString('${widget.tag}_last');
     return _page(
-      bookTitle,
+      widget.title,
       prefs == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(padding: const EdgeInsets.all(12), children: [
@@ -86,7 +91,7 @@ class _GhazawatState extends State<GhazawatPage> {
                 onChanged: (v) => setState(() => query = v),
               ),
               if (last != null) _saved('متابعة القراءة', Icons.history, last),
-              for (final b in prefs!.getStringList('ghz_marks') ?? <String>[])
+              for (final b in prefs!.getStringList('${widget.tag}_marks') ?? <String>[])
                 _saved('علامة', Icons.bookmark, b),
               const Divider(color: _gold),
               for (var i = 0; i < chapters.length; i++)
@@ -99,7 +104,9 @@ class _GhazawatState extends State<GhazawatPage> {
                     child: ListTile(
                       leading: CircleAvatar(child: Text('${i + 1}')),
                       title: Text('${chapters[i]['title']}'),
-                      subtitle: Text('${chapters[i]['date']}'),
+                      subtitle: chapters[i]['date'] == ''
+                          ? null
+                          : Text('${chapters[i]['date']}'),
                       onTap: () => _open(i),
                     ),
                   ),
@@ -109,7 +116,8 @@ class _GhazawatState extends State<GhazawatPage> {
 }
 
 class _Chapter extends StatefulWidget {
-  const _Chapter(this.chapter, this.offset, this.prefs);
+  const _Chapter(this.chapter, this.offset, this.prefs, this.tag);
+  final String tag;
   final Map chapter;
   final double offset;
   final SharedPreferences prefs;
@@ -127,7 +135,7 @@ class _ChapterState extends State<_Chapter> {
   @override
   void initState() {
     super.initState();
-    widget.prefs.setString('ghz_last', '${widget.chapter['title']}:${widget.offset.round()}');
+    widget.prefs.setString('${widget.tag}_last', '${widget.chapter['title']}:${widget.offset.round()}');
   }
 
   @override
@@ -141,7 +149,7 @@ class _ChapterState extends State<_Chapter> {
     widget.prefs.setDouble('ghz_size', size);
   }
 
-  List<String> get marks => widget.prefs.getStringList('ghz_marks') ?? [];
+  List<String> get marks => widget.prefs.getStringList('${widget.tag}_marks') ?? [];
   bool get marked => marks.any((m) => m.startsWith('${widget.chapter['title']}:'));
 
   void _mark() {
@@ -152,7 +160,7 @@ class _ChapterState extends State<_Chapter> {
       list.add(position);
     }
     setState(() {
-      widget.prefs.setStringList('ghz_marks', list);
+      widget.prefs.setStringList('${widget.tag}_marks', list);
     });
   }
 
@@ -169,9 +177,9 @@ class _ChapterState extends State<_Chapter> {
         textAlign: TextAlign.justify,
         style: TextStyle(fontSize: size, height: 1.9, color: _ink));
     final items = <String>[
-      '§${c['date']}',
+      if (c['date'] != '') '§${c['date']}',
       for (final p in (c['parts'] as Map).entries) ...['§${p.key}', '${p.value}'],
-      '§النص من سيرة ابن هشام',
+      if (c['head'] != '') '§النص من سيرة ابن هشام',
       ...(c['text'] as List).cast<String>(),
       '§المراجع',
       '${c['refs']}',
@@ -180,7 +188,7 @@ class _ChapterState extends State<_Chapter> {
       '${c['title']}',
       NotificationListener<ScrollEndNotification>(
         onNotification: (_) {
-          widget.prefs.setString('ghz_last', position);
+          widget.prefs.setString('${widget.tag}_last', position);
           return false;
         },
         child: SelectionArea(
