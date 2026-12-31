@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
@@ -21,6 +22,10 @@ class AdhanService : Service() {
     private var player: MediaPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
     private val timeout = Runnable { stopSelf() }
+    // مكالمة واردة أو تطبيق آخر يأخذ الصوت: يتوقف الأذان. الإشعارات القصيرة لا توقفه.
+    private val focus = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stopSelf()
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null || intent.action == ACTION_STOP) {
@@ -47,13 +52,25 @@ class AdhanService : Service() {
             0
         }
         ServiceCompat.startForeground(this, Notifications.ADHAN_ID, notification, type)
-        play()
+        play(name)
         return START_NOT_STICKY
     }
 
-    private fun play() {
+    private fun audio() = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    @Suppress("DEPRECATION")
+    private fun play(name: String) {
         release()
         QuranAudio.stop()
+        val audio = audio()
+        // أثناء الرنين أو المكالمة: إشعار صامت بدل رفع الأذان فوق المكالمة.
+        if (audio.mode != AudioManager.MODE_NORMAL) {
+            Notifications.prayer(this, name, true)
+            stopSelf()
+            return
+        }
+        // يوقف الموسيقى والفيديو مؤقتاً. لو رُفض الطلب يُرفع الأذان مع ذلك.
+        audio.requestAudioFocus(focus, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
         val chosen = Store.prefs(this).getString("adhan_uri", null)?.let(Uri::parse)
         val bundled = resources.getIdentifier("adhan_1", "raw", packageName)
         val sources = listOfNotNull(
@@ -95,6 +112,8 @@ class AdhanService : Service() {
         handler.removeCallbacks(timeout)
         player?.release()
         player = null
+        @Suppress("DEPRECATION")
+        audio().abandonAudioFocus(focus)
     }
 
     override fun onDestroy() {
