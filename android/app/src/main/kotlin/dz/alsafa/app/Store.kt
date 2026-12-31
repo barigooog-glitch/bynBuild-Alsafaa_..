@@ -25,14 +25,17 @@ object Store {
     }
 
     fun prayerTitle(context: Context, name: String): String {
-        val p = prayerName(context, name)
-        return t(context, "حان الآن وقت صلاة $p", "It is time for $p prayer", "C’est l’heure de la prière $p")
+        // تنبيهات مدن العالم بصيغة "الصلاة|المدينة".
+        val p = prayerName(context, name.substringBefore('|'))
+        val city = name.substringAfter('|', "")
+        val title = t(context, "حان الآن وقت صلاة $p", "It is time for $p prayer", "C’est l’heure de la prière $p")
+        return if (city.isEmpty()) title else "$title — $city"
     }
 
     fun persistent(context: Context) = prefs(context).getBoolean("persistent_enabled", false)
 
-    fun alarms(context: Context): List<Prayer> {
-        val array = JSONArray(prefs(context).getString("alarms", "[]") ?: "[]")
+    fun alarms(context: Context, key: String = "alarms"): List<Prayer> {
+        val array = JSONArray(prefs(context).getString(key, "[]") ?: "[]")
         return (0 until array.length()).mapNotNull { i ->
             array.optJSONObject(i)?.let {
                 Prayer(it.optString("name"), it.optLong("time"), it.optBoolean("adhan", true))

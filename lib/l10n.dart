@@ -10,6 +10,7 @@ String tr(String key, [Object? arg]) {
 }
 
 const _t = <String, List<String>>{
+  'مواقيت العالم': ['World times', 'Monde'],
   'مساعد الصفا': ['Al-Safa assistant', 'Assistant Al-Safa'],
   'اسأل عن تفسير': ['Ask about tafsir', 'Questions de tafsir'],
   'مسح المحادثة': ['Clear chat', 'Effacer la discussion'],

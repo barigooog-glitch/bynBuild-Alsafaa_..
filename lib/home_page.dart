@@ -18,6 +18,7 @@ import 'settings_page.dart';
 import 'tasbih/tasbih_page.dart';
 import 'update/update_ui.dart';
 import 'worship/worship_page.dart';
+import 'world/world_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -489,7 +490,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 () => _open(const WorshipPage())),
             tile('مساعد الصفا', icon(Icons.auto_awesome_rounded), gNight,
                 () => _open(const AiChatScreen())),
-            const Spacer(),
+            tile('مواقيت العالم', icon(Icons.public_rounded), gGold,
+                () => _open(const WorldPage())),
           ],
         ),
       ],

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'extras.dart';
 import 'prayer_calculator.dart';
+import 'world/world_model.dart' show syncWorldAlarms;
 
 const nativeChannel = MethodChannel('dz.alsafa.app/background');
 
@@ -147,6 +148,7 @@ class AppSettings extends ChangeNotifier {
       'silent': silent,
       'vibrate': vibrate,
     });
+    await syncWorldAlarms();
   }
 
   Future<void> pickAdhan() async {
