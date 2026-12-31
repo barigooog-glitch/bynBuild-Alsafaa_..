@@ -9,7 +9,8 @@ import '../quran/data.dart' show normalize;
 const bookTitle = 'غزوات الرسول محمد ﷺ';
 const _paper = Color(0xFFFBF5E6), _ink = Color(0xFF2B2113), _gold = Color(0xFF9C7A2E);
 
-String _text(Map c) => (c['parts'] as Map).values.join(' ');
+String _text(Map c) =>
+    [...(c['parts'] as Map).values, ...c['text'] as List].join(' ');
 
 Widget _page(String title, Widget body, [List<Widget>? actions]) => Directionality(
       textDirection: TextDirection.rtl,
@@ -33,6 +34,7 @@ class _GhazawatState extends State<GhazawatPage> {
   List<Map> chapters = [];
   SharedPreferences? prefs;
   String query = '';
+  List<String> index = [];
 
   @override
   void initState() {
@@ -47,6 +49,7 @@ class _GhazawatState extends State<GhazawatPage> {
     setState(() {
       chapters = (jsonDecode(source) as List).cast<Map>();
       prefs = p;
+      index = [for (final c in chapters) normalize('${c['title']} ${_text(c)}')];
     });
   }
 
@@ -87,7 +90,7 @@ class _GhazawatState extends State<GhazawatPage> {
                 _saved('علامة', Icons.bookmark, b),
               const Divider(color: _gold),
               for (var i = 0; i < chapters.length; i++)
-                if (normalize('${chapters[i]['title']} ${_text(chapters[i])}').contains(q))
+                if (index[i].contains(q))
                   Card(
                     color: _paper,
                     shape: RoundedRectangleBorder(
@@ -162,9 +165,17 @@ class _ChapterState extends State<_Chapter> {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: size + 2, color: _gold, fontWeight: FontWeight.bold)),
         );
-    Widget body(String t) => SelectableText(t,
+    Widget body(String t) => Text(t,
         textAlign: TextAlign.justify,
         style: TextStyle(fontSize: size, height: 1.9, color: _ink));
+    final items = <String>[
+      '§${c['date']}',
+      for (final p in (c['parts'] as Map).entries) ...['§${p.key}', '${p.value}'],
+      '§النص من سيرة ابن هشام',
+      ...(c['text'] as List).cast<String>(),
+      '§المراجع',
+      '${c['refs']}',
+    ];
     return _page(
       '${c['title']}',
       NotificationListener<ScrollEndNotification>(
@@ -172,15 +183,15 @@ class _ChapterState extends State<_Chapter> {
           widget.prefs.setString('ghz_last', position);
           return false;
         },
-        child: SingleChildScrollView(
-          controller: scroll,
-          padding: const EdgeInsets.all(20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            head('${c['date']}'),
-            for (final p in (c['parts'] as Map).entries) ...[head('${p.key}'), body('${p.value}')],
-            head('المراجع'),
-            body('${c['refs']}'),
-          ]),
+        child: SelectionArea(
+          child: ListView.builder(
+            controller: scroll,
+            padding: const EdgeInsets.all(20),
+            itemCount: items.length,
+            itemBuilder: (_, i) => items[i].startsWith('§')
+                ? head(items[i].substring(1))
+                : body(items[i]),
+          ),
         ),
       ),
       [
