@@ -52,15 +52,15 @@ class _GhazawatState extends State<GhazawatPage> {
 
   Future<void> _open(int i, [double offset = 0]) async {
     await Navigator.push(context,
-        MaterialPageRoute<void>(builder: (_) => _Chapter(chapters[i], i, offset, prefs!)));
+        MaterialPageRoute<void>(builder: (_) => _Chapter(chapters[i], offset, prefs!)));
     if (mounted) setState(() {});
   }
 
   /// الموضع محفوظ بالصيغة «رقم الفصل:الإزاحة».
   Widget _saved(String label, IconData icon, String value) {
     final v = value.split(':');
-    final i = int.tryParse(v.first) ?? -1;
-    if (i < 0 || i >= chapters.length) return const SizedBox();
+    final i = chapters.indexWhere((c) => c['title'] == v.first);
+    if (i < 0) return const SizedBox();
     return ListTile(
       leading: Icon(icon, color: _gold),
       title: Text('$label: ${chapters[i]['title']}'),
@@ -106,9 +106,8 @@ class _GhazawatState extends State<GhazawatPage> {
 }
 
 class _Chapter extends StatefulWidget {
-  const _Chapter(this.chapter, this.index, this.offset, this.prefs);
+  const _Chapter(this.chapter, this.offset, this.prefs);
   final Map chapter;
-  final int index;
   final double offset;
   final SharedPreferences prefs;
   @override
@@ -120,12 +119,12 @@ class _ChapterState extends State<_Chapter> {
   late double size = widget.prefs.getDouble('ghz_size') ?? 20;
 
   String get position =>
-      '${widget.index}:${scroll.hasClients ? scroll.offset.round() : widget.offset.round()}';
+      '${widget.chapter['title']}:${scroll.hasClients ? scroll.offset.round() : widget.offset.round()}';
 
   @override
   void initState() {
     super.initState();
-    widget.prefs.setString('ghz_last', '${widget.index}:${widget.offset.round()}');
+    widget.prefs.setString('ghz_last', '${widget.chapter['title']}:${widget.offset.round()}');
   }
 
   @override
@@ -140,12 +139,12 @@ class _ChapterState extends State<_Chapter> {
   }
 
   List<String> get marks => widget.prefs.getStringList('ghz_marks') ?? [];
-  bool get marked => marks.any((m) => m.startsWith('${widget.index}:'));
+  bool get marked => marks.any((m) => m.startsWith('${widget.chapter['title']}:'));
 
   void _mark() {
     final list = marks;
     if (marked) {
-      list.removeWhere((m) => m.startsWith('${widget.index}:'));
+      list.removeWhere((m) => m.startsWith('${widget.chapter['title']}:'));
     } else {
       list.add(position);
     }
