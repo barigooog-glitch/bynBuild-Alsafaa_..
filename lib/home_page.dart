@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import 'adhan_page.dart';
 import 'ai/ai_chat_screen.dart';
+import 'art_icons.dart';
 import 'adhkar_page.dart';
 import 'app_settings.dart';
 import 'qibla_page.dart';
@@ -343,18 +344,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     String next,
   ) {
     // الشروق للعرض فقط، ولا يدخل في جدولة الأذان.
-    final items = <(String, DateTime, IconData)>[
-      ('الفجر', times['الفجر']!, Icons.wb_twilight),
-      ('الشروق', sunrise(settings, now), Icons.wb_sunny_outlined),
-      ('الظهر', times['الظهر']!, Icons.wb_sunny),
-      ('العصر', times['العصر']!, Icons.mosque_outlined),
-      ('المغرب', times['المغرب']!, Icons.mosque),
-      ('العشاء', times['العشاء']!, Icons.nightlight_round),
+    final items = <(String, DateTime, IconData, List<Color>)>[
+      ('الفجر', times['الفجر']!, Icons.nights_stay_rounded, gLime),
+      ('الشروق', sunrise(settings, now), Icons.wb_twilight_rounded, gLime),
+      ('الظهر', times['الظهر']!, Icons.light_mode_rounded, gTeal),
+      ('العصر', times['العصر']!, Icons.wb_sunny_rounded, gSky),
+      ('المغرب', times['المغرب']!, Icons.brightness_4_rounded, gSky),
+      ('العشاء', times['العشاء']!, Icons.bedtime_rounded, gNight),
     ];
 
     return Row(
       children: [
-        for (final (name, time, icon) in items)
+        for (final (name, time, icon, colors) in items)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -364,9 +365,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     const EdgeInsets.symmetric(horizontal: 3, vertical: 10),
                 child: Column(
                   children: [
-                    Icon(icon,
-                        color: name == next ? Colors.white : Look.brown,
-                        shadows: iconGlow),
+                    GradientIcon(
+                      colors: name == next
+                          ? const [Colors.white, Colors.white]
+                          : colors,
+                      child: Icon(icon, size: 28, color: Colors.white),
+                    ),
                     const SizedBox(height: 4),
                     for (final text in [tr(name), DateFormat('HH:mm').format(time)])
                       FittedBox(
@@ -424,74 +428,68 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Widget _grid(Look look) {
-    Widget tile(String title, String subtitle, Widget art, VoidCallback onTap) =>
+    Widget tile(
+            String title, Widget art, List<Color> colors, VoidCallback onTap) =>
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Panel(
-              onTap: onTap,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: Column(
                 children: [
-                  SizedBox(height: 64, child: Center(child: GlowBadge(child: art))),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    child: Text(
-                      tr(title),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: look.ink,
-                      ),
+                  Container(
+                    width: 62,
+                    height: 62,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: look.card,
+                      borderRadius: BorderRadius.circular(16),
                     ),
+                    child: GradientIcon(colors: colors, child: art),
                   ),
-                  FittedBox(
-                    child: Text(
-                      tr(subtitle),
-                      style: TextStyle(fontSize: 11, color: look.ink),
-                    ),
+                  const SizedBox(height: 6),
+                  Text(
+                    tr(title),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: look.ink),
                   ),
                 ],
               ),
             ),
           ),
         );
-    Widget icon(IconData data) => Icon(data, size: 32, color: Look.classic ? const Color(0xff6b3a17) : Look.brown);
-    Widget picture(String file) => ClipRRect(
-          borderRadius: BorderRadius.circular(30),
-          child: Image.asset(Look.art('$file.jpg'),
-              width: 46, height: 46, fit: BoxFit.cover),
-        );
-
-    Widget asset(String file) =>
-        Image.asset(Look.art(file), width: 46, height: 46);
+    Widget icon(IconData data) => Icon(data, size: 34, color: Colors.white);
 
     // لا تتكرر هنا أقسام الشريط السفلي.
     return Column(
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            tile('المسجد القريب', 'ابحث عن مسجدك', icon(Icons.mosque), () {
+            tile('الأذكار', icon(Icons.auto_stories_rounded), gLime,
+                () => _open(const AdhkarPage())),
+            tile('المسبحة الإلكترونية', const BeadsIcon(), gTeal,
+                () => _open(const TasbihPage())),
+            tile('المسجد القريب', icon(Icons.mosque_rounded), gLime, () {
               _run(() => nativeChannel.invokeMethod<void>('nearbyMosques'));
             }),
-            tile('الأذكار', 'طمأنينة قلبك', picture('tasbih'),
-                () => _open(const AdhkarPage())),
-            tile('أصوات الأذان', 'اختر المؤذن', icon(Icons.volume_up),
+            tile('أصوات الأذان', icon(Icons.volume_up_rounded), gSky,
                 () => _open(const AdhanPage())),
           ],
         ),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            tile('المسبحة الإلكترونية', 'عدّاد وأهداف', icon(Icons.touch_app),
-                () => _open(const TasbihPage())),
-            tile('المكتبة الإسلامية', 'أحاديث وسيرة', asset('ic_library.png'),
+            tile('المكتبة الإسلامية', icon(Icons.library_books_rounded), gGold,
                 () => _open(const LibraryPage())),
-            tile('متابعة العبادات', 'سجلك اليومي', asset('ic_worship.png'),
+            tile('متابعة العبادات', icon(Icons.event_available_rounded), gTeal,
                 () => _open(const WorshipPage())),
-          ],
-        ),
-        Row(
-          children: [
-            tile('مساعد الصفا', 'اسأل عن تفسير', icon(Icons.auto_awesome),
+            tile('مساعد الصفا', icon(Icons.auto_awesome_rounded), gNight,
                 () => _open(const AiChatScreen())),
+            const Spacer(),
           ],
         ),
       ],
@@ -555,12 +553,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(8),
             child: Row(
               children: [
-                item(Icons.home_outlined, 'الرئيسية', toTop, active: true),
-                item(Icons.menu_book_outlined, 'القرآن', _openQuran),
-                item(Icons.explore_outlined, 'القبلة',
+                item(Icons.home_rounded, 'الرئيسية', toTop, active: true),
+                item(Icons.menu_book_rounded, 'القرآن', _openQuran),
+                item(Icons.explore_rounded, 'القبلة',
                     () => _open(const QiblaPage())),
-                item(Icons.bookmark_border, 'المفضلة', () => _openQuran(3)),
-                item(Icons.settings_outlined, 'الإعدادات', _openSettings),
+                item(Icons.bookmark_rounded, 'المفضلة', () => _openQuran(3)),
+                item(Icons.settings_rounded, 'الإعدادات', _openSettings),
               ],
             ),
           ),

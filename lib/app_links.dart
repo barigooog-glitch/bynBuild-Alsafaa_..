@@ -1,7 +1,7 @@
 /// ضع روابطك الرسمية هنا؛ العنصر الفارغ لا يظهر في الإعدادات.
 const contactEmail = 'abdbari20016@gmail.com';
 const links = {'فيسبوك': '', 'إنستغرام': '', 'يوتيوب': '', 'موقعنا على الإنترنت': ''};
-const appVersion = '1.41.0';
+const appVersion = '1.42.0';
 
 /// مستودع GitHub الذي تُقرأ منه التحديثات (يجب أن يكون عاماً).
 const updateRepo = String.fromEnvironment('UPDATE_REPO',
