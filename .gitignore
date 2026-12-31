@@ -15,6 +15,8 @@ android/key.properties
 
 # downloaded at build time
 assets/library/*.json
+!assets/library/bukhari.json
+!assets/library/muslim.json
 
 # IDE
 .idea/

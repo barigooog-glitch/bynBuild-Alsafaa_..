@@ -4,6 +4,7 @@ import '../l10n.dart';
 import '../quran/data.dart';
 import 'content.dart';
 import 'ghazawat_page.dart';
+import 'sahih_page.dart';
 
 class LibraryPage extends StatefulWidget {
   const LibraryPage({super.key});
@@ -68,6 +69,12 @@ class _LibraryPageState extends State<LibraryPage> {
                         ? Center(child: Text(tr('لا توجد نتائج')))
                         : EntryList(found)
                     : ListView(children: [
+                        for (final b in sahihBooks.entries)
+                          ListTile(
+                            leading: const Icon(Icons.menu_book),
+                            title: Text(b.value),
+                            onTap: () => _open(SahihPage(b.key)),
+                          ),
                         ListTile(
                           leading: const Icon(Icons.auto_stories),
                           title: const Text(bookTitle),
