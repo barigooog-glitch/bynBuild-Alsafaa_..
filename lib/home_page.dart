@@ -65,8 +65,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _run(_resume);
-      checkForUpdate(context);
+      _checkUpdateOnResume();
     }
+  }
+
+  /// من ضغط على إشعار التحديث يرى النافذة فوراً، دون انتظار مهلة الفحص.
+  Future<void> _checkUpdateOnResume() async {
+    var tapped = false;
+    try {
+      tapped =
+          await nativeChannel.invokeMethod<bool>('consumeUpdate') ?? false;
+    } catch (_) {
+      // يبقى الفحص العادي.
+    }
+    if (mounted) await checkForUpdate(context, manual: tapped);
   }
 
   @override

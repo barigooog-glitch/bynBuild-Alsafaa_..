@@ -32,7 +32,9 @@ String latinDigits(String s) => s.replaceAllMapped(
   var longest = 0;
   for (var i = 0; i < names.length; i++) {
     final name = normalize(names[i]);
-    if (name.length > longest && q.contains('سوره $name')) {
+    // يجب أن ينتهي الاسم هنا، حتى لا تُقرأ «سورة قصيرة» على أنها سورة ق.
+    if (name.length > longest &&
+        RegExp('سوره ${RegExp.escape(name)}(?![\u0621-\u064A])').hasMatch(q)) {
       surah = i + 1;
       longest = name.length;
     }

@@ -47,6 +47,12 @@ class MainActivity : FlutterActivity() {
                 result.success(locate)
                 return
             }
+            "consumeUpdate" -> {
+                val update = intent?.action == Notifications.ACTION_UPDATE
+                if (update) intent.action = Intent.ACTION_MAIN
+                result.success(update)
+                return
+            }
             "requestNotifications" -> {
                 requestNotifications(result)
                 return

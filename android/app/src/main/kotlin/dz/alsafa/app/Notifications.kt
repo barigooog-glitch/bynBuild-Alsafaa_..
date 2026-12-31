@@ -66,6 +66,16 @@ object Notifications {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
+    const val ACTION_UPDATE = "dz.alsafa.app.UPDATE"
+
+    /** الضغط على إشعار التحديث يفتح نافذة التحديث مباشرة. */
+    fun openUpdate(context: Context): PendingIntent = PendingIntent.getActivity(
+        context, 3,
+        Intent(context, MainActivity::class.java).setAction(ACTION_UPDATE)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     fun builder(context: Context, channel: String): NotificationCompat.Builder =
         NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_prayer)

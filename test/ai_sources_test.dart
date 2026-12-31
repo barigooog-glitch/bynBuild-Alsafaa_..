@@ -22,6 +22,10 @@ void main() {
     expect(detectRef('ما هو الوضوء', names).surah, null);
   });
 
+  test('a word that merely starts like a surah name is ignored', () {
+    expect(detectRef('ما أفضل سورة قصيرة؟', names).surah, null);
+  });
+
   test('reads Latin and Arabic-Indic ayah numbers', () {
     expect(detectRef('سورة البقرة الآية 255', names).ayah, 255);
     expect(detectRef('سورة البقرة آية ٢٥٥', names).ayah, 255);

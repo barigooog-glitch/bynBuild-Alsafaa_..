@@ -1,5 +1,7 @@
 package dz.alsafa.app
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -86,7 +88,34 @@ object Updater {
         )
     }
 
+    /** أندرويد يغلق التطبيق عند تحديث نفسه؛ هذا الإشعار يعيد المستخدم إليه. */
+    fun notifyInstalled(context: Context) {
+        val prefs = Store.prefs(context)
+        if (!prefs.getBoolean("update_installing", false)) return
+        prefs.edit().remove("update_installing").apply()
+        val manager = Notifications.manager(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    "alsafa_update", Store.t(context, "التحديثات", "Updates", "Mises à jour"),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ),
+            )
+        }
+        val version = appInfo(context)["version"]
+        // رقم إشعار "تحديث متوفر" نفسه، فيحل محله.
+        manager.notify(
+            7105,
+            Notifications.builder(context, "alsafa_update")
+                .setContentTitle(Store.t(context, "تم تحديث AL SAFA", "AL SAFA updated", "AL SAFA mis à jour"))
+                .setContentText(Store.t(context, "الإصدار $version — اضغط للفتح", "Version $version — tap to open", "Version $version — touchez pour ouvrir"))
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
     fun install(context: Context, path: String) {
+        Store.prefs(context).edit().putBoolean("update_installing", true).apply()
         val file = File(path)
         val installer = context.packageManager.packageInstaller
         status = ""

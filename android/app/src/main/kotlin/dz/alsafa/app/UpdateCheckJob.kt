@@ -81,6 +81,7 @@ class UpdateCheckJob : JobService() {
             Notifications.builder(this, CHANNEL)
                 .setContentTitle(Store.t(this, "تحديث جديد لتطبيق AL SAFA", "AL SAFA update available", "Mise à jour AL SAFA disponible"))
                 .setContentText(Store.t(this, "الإصدار $version — اضغط للتحديث", "Version $version — tap to update", "Version $version — touchez pour mettre à jour"))
+                .setContentIntent(Notifications.openUpdate(this))
                 .setAutoCancel(true)
                 .build(),
         )
