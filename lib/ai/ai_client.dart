@@ -10,7 +10,7 @@ class AiException implements Exception {
 
 /// يرسل POST /chat إلى Cloudflare Worker. لا يحمل التطبيق أي مفتاح.
 class AiClient {
-  static const baseUrl = 'https://al-safa-ai.abdbari20016.workers.dev';
+  static const baseUrl = 'https://fragrant-bread-519d.abdbari20016.workers.dev';
 
   Future<String> send({
     required String message,
