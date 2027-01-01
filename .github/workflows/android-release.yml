@@ -7,10 +7,6 @@ on:
         description: 'إنشاء مسودة إصدار (Release) وإرفاق APK بها'
         type: boolean
         default: false
-      test_ads:
-        description: 'إعلانات تجريبية (للمعاينة فقط)'
-        type: boolean
-        default: false
   push:
     branches: [main, master]
 
@@ -65,14 +61,8 @@ jobs:
           ALSAFA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           ALSAFA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           ALSAFA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          TEST_ADS: ${{ inputs.test_ads == true }}
         run: |
-          if [ "$TEST_ADS" = "true" ] && [ "${{ inputs.publish }}" = "true" ]; then
-            echo "::error::لا تنشر إصداراً بإعلانات تجريبية"
-            exit 1
-          fi
-          flutter build apk --release --dart-define=UPDATE_REPO="$GITHUB_REPOSITORY" --dart-define=TEST_ADS="$TEST_ADS"
-          if [ "$TEST_ADS" = "true" ]; then SUFFIX="$SUFFIX-TEST-ADS"; fi
+          flutter build apk --release --dart-define=UPDATE_REPO="$GITHUB_REPOSITORY"
           VERSION=$(sed -n 's/^version: *\([0-9.]*\)+.*/\1/p' pubspec.yaml)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           cp build/app/outputs/flutter-apk/app-release.apk "al-safa-$VERSION$SUFFIX.apk"
