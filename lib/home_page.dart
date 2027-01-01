@@ -441,7 +441,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ),
         Row(
           children: [
-            tile('مساعد الصفا', 'اسأل عن تفسير', icon(Icons.auto_awesome),
+            tile('مساعد الصفا AI', 'اسأل عن تفسير', icon(Icons.auto_awesome),
                 () => _open(const AiChatScreen())),
           ],
         ),
