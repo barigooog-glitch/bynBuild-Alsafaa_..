@@ -49,37 +49,6 @@ class _AiChatScreenState extends State<AiChatScreen> {
     return '${tr('تعذر الحصول على رد.')} (${e.code})';
   }
 
-  /// يشارك السؤال مع تطبيق يختاره المستخدم؛ الجواب يظهر في ذلك التطبيق.
-  /// إذا كان الحقل فارغاً (بعد فشل الخادم مثلاً) يُرسل آخر سؤال.
-  Future<void> _sendExternal() async {
-    final messenger = ScaffoldMessenger.of(context);
-    var text = _input.text.trim();
-    if (text.isEmpty) {
-      final asked = _messages.where((m) => m.role == 'user');
-      if (asked.isNotEmpty) text = asked.last.content;
-    }
-    if (text.isEmpty) {
-      messenger.showSnackBar(SnackBar(content: Text(tr('اكتب سؤالك'))));
-      return;
-    }
-    try {
-      final sources =
-          await findSources(text, surah: widget.surah, ayah: widget.ayah);
-      await nativeChannel.invokeMethod<void>('share', {
-        'text': externalPrompt(
-          text,
-          sources,
-          instruction: tr(
-              'أجب باختصار، ولا تختلق آية أو حديثاً، وأحِل المسائل الخلافية إلى أهل العلم.'),
-          heading: tr('مصادر من تطبيق AL SAFA:'),
-        ),
-      });
-    } catch (e) {
-      messenger
-          .showSnackBar(SnackBar(content: Text(tr('حدث خطأ: {}', e))));
-    }
-  }
-
   Future<void> _send() async {
     final text = _input.text.trim();
     if (text.isEmpty || _sending) return;
@@ -259,12 +228,6 @@ class _AiChatScreenState extends State<AiChatScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextButton.icon(
-          onPressed: _sendExternal,
-          style: TextButton.styleFrom(foregroundColor: style.gold),
-          icon: const Icon(Icons.verified_user),
-          label: Text(tr('أرسل إلى تطبيق ذكاء اصطناعي')),
-        ),
         Row(children: [
           Expanded(
             child: TextField(
