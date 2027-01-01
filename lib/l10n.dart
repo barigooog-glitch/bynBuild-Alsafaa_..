@@ -10,6 +10,7 @@ String tr(String key, [Object? arg]) {
 }
 
 const _t = <String, List<String>>{
+  'خيارات خصوصية الإعلانات': ['Ad privacy options', 'Options de confidentialité des annonces'],
   'فُعّل أذان {}': ['{} adhan on', 'Adhan {} activé'],
   'أُوقف أذان {}': ['{} adhan off', 'Adhan {} désactivé'],
   '{} هـ': ['{} AH', '{} H'],
@@ -129,7 +130,7 @@ const _t = <String, List<String>>{
   'شارك التطبيق': ['Share the app', 'Partager l’application'],
   'تطبيق AL SAFA': ['AL SAFA app', 'Application AL SAFA'],
   'الخصوصية': ['Privacy', 'Confidentialité'],
-  'إعداداتك وموقعك تُحفظ على هاتفك.': ['Your settings and location are saved on your phone.', 'Vos réglages et votre position sont enregistrés sur votre téléphone.'],
+  'إعداداتك وموقعك تُحفظ على هاتفك. تعرض Google AdMob إعلانات وقد تجمع بيانات الجهاز.': ['Your settings and location are saved on your phone. Google AdMob shows ads and may collect device data.', 'Vos réglages et votre position sont enregistrés sur votre téléphone. Google AdMob affiche des annonces et peut collecter des données de l’appareil.'],
   'الإصدار {}': ['Version {}', 'Version {}'],
   'استعادة الإعدادات الافتراضية': ['Restore defaults', 'Réinitialiser'],
   'استعادة الإعدادات الافتراضية؟': ['Restore defaults?', 'Réinitialiser les réglages ?'],

@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "dz.alsafa.app"
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(flutter.minSdkVersion, 24) // تتطلبه مكتبة الإعلانات
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

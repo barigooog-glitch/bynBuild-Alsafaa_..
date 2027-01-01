@@ -1,3 +1,4 @@
+import '../ads.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n.dart';
@@ -50,6 +51,7 @@ class _LibraryPageState extends State<LibraryPage> {
     final found = searchEntries(sections.values.expand((e) => e), query);
     return Scaffold(
       appBar: AppBar(title: Text(tr('المكتبة الإسلامية'))),
+      bottomNavigationBar: const AdBanner(),
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : Column(children: [

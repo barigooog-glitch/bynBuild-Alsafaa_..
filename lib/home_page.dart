@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import 'adhan_page.dart';
+import 'ads.dart';
 import 'ai/ai_chat_screen.dart';
 import 'adhkar_page.dart';
 import 'app_settings.dart';
@@ -39,6 +40,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _start();
       checkForUpdate(context, force: true);
+      Ads.init();
     });
   }
 

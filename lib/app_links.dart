@@ -6,7 +6,12 @@ const links = {
   'يوتيوب': '',
   'موقعنا على الإنترنت': 'https://barigooog-glitch.github.io/al-safa-website/',
 };
-const appVersion = '1.47.0';
+const appVersion = '1.48.0';
+
+/// معرّف وحدة Banner. البناء بخيار TEST_ADS يستعمل وحدة Google التجريبية.
+const admobBannerId = bool.fromEnvironment('TEST_ADS')
+    ? 'ca-app-pub-3940256099942544/6300978111'
+    : 'ca-app-pub-6635695997840218/6673361035';
 
 /// مستودع GitHub الذي تُقرأ منه التحديثات (يجب أن يكون عاماً).
 const updateRepo = String.fromEnvironment('UPDATE_REPO',

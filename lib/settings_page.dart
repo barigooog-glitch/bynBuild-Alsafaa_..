@@ -2,6 +2,7 @@ import 'l10n.dart';
 import 'package:flutter/material.dart';
 
 import 'adhan_page.dart';
+import 'ads.dart';
 import 'app_links.dart';
 import 'app_settings.dart';
 import 'extras.dart';
@@ -110,6 +111,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final next = settings.nextPrayer(DateTime.now());
     return Scaffold(
       appBar: AppBar(title: Text(tr('الإعدادات')), centerTitle: true),
+      bottomNavigationBar: const AdBanner(),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -324,7 +326,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 Icons.privacy_tip,
                 'الخصوصية',
                 () => _info('الخصوصية',
-                    'إعداداتك وموقعك تُحفظ على هاتفك.')),
+                    'إعداداتك وموقعك تُحفظ على هاتفك. تعرض Google AdMob إعلانات وقد تجمع بيانات الجهاز.')),
+            FutureBuilder<bool>(
+              future: Ads.privacyOptionsRequired(),
+              builder: (_, snapshot) => snapshot.data == true
+                  ? _button(Icons.ads_click, 'خيارات خصوصية الإعلانات',
+                      Ads.showPrivacyOptions)
+                  : const SizedBox.shrink(),
+            ),
             ListTile(title: Text(tr('الإصدار {}', appVersion))),
           ]),
           _button(Icons.restore, 'استعادة الإعدادات الافتراضية', _confirmReset),
