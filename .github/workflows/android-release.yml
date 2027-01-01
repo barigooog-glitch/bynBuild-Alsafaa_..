@@ -1,3 +1,4 @@
+
 name: Android release build
 
 on:
@@ -16,6 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -30,14 +32,28 @@ jobs:
           channel: stable
           cache: true
 
-      - run: bash tool/fetch_library.sh
-      # يحذف ملفات المساعد القديمة الباقية في المستودع.
-      - run: rm -rf lib/assistant server test/assistant_api_test.dart
-      # يحذف ملفات «مواقيت العالم» (1.43.0) الباقية في المستودع.
-      - run: rm -rf lib/world lib/art_icons.dart test/world_test.dart
-      - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos
-      - run: flutter test
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Fetch library
+        run: bash tool/fetch_library.sh
+
+      - name: Remove old assistant files
+        run: rm -rf lib/assistant server test/assistant_api_test.dart
+
+      - name: Remove old world prayer files
+        run: rm -rf lib/world lib/art_icons.dart test/world_test.dart
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test
 
       - name: Signing key
         env:
@@ -64,10 +80,15 @@ jobs:
         run: |
           flutter build apk --release --dart-define=UPDATE_REPO="$GITHUB_REPOSITORY"
           VERSION=$(sed -n 's/^version: *\([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          if [ -z "$VERSION" ]; then
+            echo "::error::تعذر استخراج رقم الإصدار من pubspec.yaml"
+            exit 1
+          fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           cp build/app/outputs/flutter-apk/app-release.apk "al-safa-$VERSION$SUFFIX.apk"
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: al-safa-release-apk
           path: al-safa-*.apk
@@ -80,6 +101,7 @@ jobs:
         run: |
           TAG="v$VERSION"
           APK="al-safa-$VERSION.apk"
+
           if DRAFT=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null); then
             if [ "$DRAFT" != "true" ]; then
               echo "::error::الإصدار $TAG منشور من قبل. ارفع رقم الإصدار في pubspec.yaml"
@@ -88,5 +110,6 @@ jobs:
             gh release upload "$TAG" "$APK" --clobber
           else
             gh release create "$TAG" "$APK" --draft --target "$GITHUB_SHA" \
-              --title "AL SAFA $VERSION" --notes "اكتب مميزات الإصدار هنا."
+              --title "AL SAFA $VERSION" \
+              --notes "إصدار جديد من تطبيق AL-SAFA."
           fi
