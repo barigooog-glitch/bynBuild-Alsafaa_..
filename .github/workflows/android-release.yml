@@ -62,7 +62,7 @@ jobs:
           ALSAFA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           ALSAFA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          flutter build apk --release --dart-define=UPDATE_REPO="$GITHUB_REPOSITORY"
+          flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define=UPDATE_REPO="$GITHUB_REPOSITORY"
           VERSION=$(sed -n 's/^version: *\([0-9.]*\)+.*/\1/p' pubspec.yaml)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           cp build/app/outputs/flutter-apk/app-release.apk "al-safa-$VERSION$SUFFIX.apk"
