@@ -12,6 +12,7 @@ String tr(String key, [Object? arg]) {
 const _t = <String, List<String>>{
   'فُعّل أذان {}': ['{} adhan on', 'Adhan {} activé'],
   'أُوقف أذان {}': ['{} adhan off', 'Adhan {} désactivé'],
+  '{} هـ': ['{} AH', '{} H'],
   'تشغيل الأذان': ['Turn adhan on', 'Activer l’adhan'],
   'مساعد الصفا': ['Al-Safa assistant', 'Assistant Al-Safa'],
   'اسأل عن تفسير': ['Ask about tafsir', 'Questions de tafsir'],

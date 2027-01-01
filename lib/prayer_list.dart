@@ -5,6 +5,7 @@ import 'app_settings.dart';
 import 'extras.dart';
 import 'l10n.dart';
 import 'prayer_calculator.dart';
+import 'prayer_icons.dart';
 import 'worship/worship_model.dart';
 
 /// مواقيت يوم في قائمة عمودية: تشغيل أذان كل صلاة أو إيقافه، ووضع علامة على
@@ -26,14 +27,19 @@ class _PrayerListState extends State<PrayerList> {
   /// 0 اليوم، 1 غداً، -1 أمس.
   int _offset = 0;
 
+  /// رمز كل سطر ولونه: من الأخضر (الفجر) إلى البنفسجي (العشاء).
   static const _icons = {
-    'الفجر': Icons.nights_stay_rounded,
-    'الشروق': Icons.wb_twilight_rounded,
-    'الظهر': Icons.light_mode_rounded,
-    'العصر': Icons.wb_sunny_rounded,
-    'المغرب': Icons.brightness_4_rounded,
-    'العشاء': Icons.bedtime_rounded,
+    'الفجر': (PrayerGlyph.moon, Color(0xff6fd15a)),
+    'الشروق': (PrayerGlyph.sunrise, Color(0xff35c46a)),
+    'الظهر': (PrayerGlyph.sun, Color(0xff22c39a)),
+    'العصر': (PrayerGlyph.sun, Color(0xff22b3c9)),
+    'المغرب': (PrayerGlyph.sunset, Color(0xff3a93e0)),
+    'العشاء': (PrayerGlyph.moon, Color(0xff6f84ee)),
   };
+
+  /// لون المظهر المختار، أفتح قليلاً في الوضع الليلي ليبقى واضحاً.
+  static Color _accent(Look look) =>
+      look.dark ? Color.lerp(Look.brown, Colors.white, .2)! : Look.brown;
 
   @override
   void initState() {
@@ -90,32 +96,48 @@ class _PrayerListState extends State<PrayerList> {
   }
 
   Widget _dayBar(Look look, DateTime day) {
-    Widget arrow(IconData icon, String tip, int step) => IconButton(
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+
+    // السهم يشير دائماً إلى خارج البطاقة، في العربية وغيرها.
+    Widget arrow(String tip, int step) => IconButton(
           tooltip: tr(tip),
-          color: Look.brown,
-          iconSize: 18,
-          icon: Icon(icon),
           onPressed: () => setState(() => _offset += step),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(40, 40),
+            backgroundColor: look.ink.withValues(alpha: .06),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12)),
+          ),
+          icon: CustomPaint(
+            size: const Size(8, 14),
+            painter: _Chevron(_accent(look), left: (step < 0) != rtl),
+          ),
         );
 
-    return Row(
-      children: [
-        arrow(Icons.arrow_back_ios_new, 'اليوم السابق', -1),
-        Expanded(
-          child: InkWell(
-            // الضغط على التاريخ يعيد إلى اليوم.
-            onTap: () => setState(() => _offset = 0),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                hijriDate(day),
-                style: TextStyle(fontWeight: FontWeight.bold, color: look.ink),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
+      child: Row(
+        children: [
+          arrow('اليوم السابق', -1),
+          Expanded(
+            child: InkWell(
+              // الضغط على التاريخ يعيد إلى اليوم.
+              onTap: () => setState(() => _offset = 0),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  tr('{} هـ', hijriDate(day)),
+                  style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                      color: look.ink),
+                ),
               ),
             ),
           ),
-        ),
-        arrow(Icons.arrow_forward_ios, 'اليوم التالي', 1),
-      ],
+          arrow('اليوم التالي', 1),
+        ],
+      ),
     );
   }
 
@@ -128,64 +150,166 @@ class _PrayerListState extends State<PrayerList> {
   ) {
     final sunriseRow = name == 'الشروق';
     final next = widget.next;
-    final highlighted = name == next.key &&
-        DateUtils.isSameDay(next.value, day);
+    final highlighted =
+        name == next.key && DateUtils.isSameDay(next.value, day);
     // لا يمكن تعليم صلاة يوم لم يأت بعد.
     final canMark = !sunriseRow && _offset <= 0 && _prefs != null;
     final on = !sunriseRow && settings.adhan[name]!;
+    final accent = _accent(look);
+    final (glyph, color) = _icons[name]!;
+    final muted = look.ink.withValues(alpha: .45);
+    // «6:29 ص»: الأرقام كبيرة و«ص/م» أصغر.
+    final clock = clock12(time, lang).split(' ');
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      padding: const EdgeInsetsDirectional.only(start: 10),
+      constraints: const BoxConstraints(minHeight: 66),
+      margin: const EdgeInsets.symmetric(vertical: 1),
+      padding: const EdgeInsetsDirectional.only(start: 12, end: 2),
       decoration: BoxDecoration(
-        color: highlighted ? Look.brown.withValues(alpha: .14) : null,
-        borderRadius: BorderRadius.circular(14),
+        color: highlighted ? accent.withValues(alpha: .12) : null,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-            color: highlighted ? Look.brown : Colors.transparent, width: 1.5),
+            color: highlighted
+                ? accent.withValues(alpha: .8)
+                : Colors.transparent,
+            width: 1.4),
       ),
       child: Row(
         children: [
-          Icon(_icons[name], color: Look.brown, size: 26, shadows: iconGlow),
+          // ألوان أغمق قليلاً في الوضع النهاري ليبقى الرمز واضحاً.
+          PrayerIcon(glyph,
+              color: look.dark
+                  ? color
+                  : Color.lerp(color, Colors.black, .2)!),
           const SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              tr(name),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          // Expanded يثبت الوقت والمربع في طرف السطر مهما طال الاسم.
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tr(name),
+                      style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: look.ink),
+                    ),
+                  ),
+                ),
+                if (sunriseRow)
+                  SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(Icons.notifications_off_outlined,
+                        size: 23, color: muted),
+                  )
+                else
+                  IconButton(
+                    tooltip: tr(on ? 'إيقاف الأذان' : 'تشغيل الأذان'),
+                    icon: PrayerIcon(
+                        on ? PrayerGlyph.speaker : PrayerGlyph.speakerOff,
+                        color: on ? accent : muted,
+                        size: 22),
+                    onPressed: () => _toggleAdhan(name),
+                  ),
+              ],
+            ),
+          ),
+          Text.rich(
+            TextSpan(
+              text: clock.first,
               style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
                   color: look.ink),
+              children: [
+                TextSpan(
+                  text: ' ${clock.last}',
+                  style: TextStyle(
+                      fontSize: 15,
+                      color: look.ink.withValues(alpha: .7)),
+                ),
+              ],
             ),
           ),
-          if (sunriseRow)
-            SizedBox(
-              width: 48,
-              height: 48,
-              child: Icon(Icons.notifications_off,
-                  size: 20, color: look.ink.withValues(alpha: .35)),
-            )
-          else
-            IconButton(
-              tooltip: tr(on ? 'إيقاف الأذان' : 'تشغيل الأذان'),
-              color: on ? Look.brown : look.ink.withValues(alpha: .4),
-              iconSize: 22,
-              icon: Icon(on ? Icons.volume_up_rounded : Icons.volume_off_rounded),
-              onPressed: () => _toggleAdhan(name),
-            ),
-          const Spacer(),
-          Text(
-            clock12(time, lang),
-            style: TextStyle(fontSize: 16, color: look.ink),
-          ),
-          Checkbox(
-            value: !sunriseRow && log.done(day, name),
-            activeColor: Look.brown,
-            semanticLabel: tr(name),
-            onChanged: canMark ? (_) => _mark(day, name) : null,
+          const SizedBox(width: 8),
+          _check(
+            accent,
+            name: tr(name),
+            done: !sunriseRow && log.done(day, name),
+            onTap: canMark ? () => _mark(day, name) : null,
           ),
         ],
       ),
     );
   }
+
+  /// مربع «أديت الصلاة»، بمساحة ضغط 48 نقطة.
+  Widget _check(
+    Color accent, {
+    required String name,
+    required bool done,
+    required VoidCallback? onTap,
+  }) =>
+      Semantics(
+        label: name,
+        checked: done,
+        enabled: onTap != null,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 24,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Opacity(
+                opacity: onTap == null ? .45 : 1,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: done ? accent : Colors.transparent,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: accent, width: 2.4),
+                  ),
+                  child: done
+                      ? const Icon(Icons.check_rounded,
+                          size: 20, color: Colors.white)
+                      : null,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _Chevron extends CustomPainter {
+  const _Chevron(this.color, {required this.left});
+
+  final Color color;
+  final bool left;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final tip = left ? 0.0 : size.width;
+    final tail = size.width - tip;
+    canvas.drawPath(
+        Path()
+          ..moveTo(tail, 0)
+          ..lineTo(tip, size.height / 2)
+          ..lineTo(tail, size.height),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.2
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(_Chevron old) => old.color != color || old.left != left;
 }
