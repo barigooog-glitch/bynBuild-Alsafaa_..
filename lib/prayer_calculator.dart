@@ -68,3 +68,10 @@ class PrayerCalculator {
     };
   }
 }
+
+/// الوقت بنظام 12 ساعة مع «ص» أو «م».
+String clock12(DateTime t, String lang) {
+  final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  final half = lang == 'ar' ? (t.hour < 12 ? 'ص' : 'م') : (t.hour < 12 ? 'AM' : 'PM');
+  return '$hour:${t.minute.toString().padLeft(2, '0')} $half';
+}

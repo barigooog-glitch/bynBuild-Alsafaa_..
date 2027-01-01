@@ -6,19 +6,18 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import 'adhan_page.dart';
 import 'ai/ai_chat_screen.dart';
-import 'art_icons.dart';
 import 'adhkar_page.dart';
 import 'app_settings.dart';
 import 'qibla_page.dart';
 import 'quran_page.dart';
 import 'events/news_ticker.dart';
 import 'extras.dart';
+import 'prayer_list.dart';
 import 'library/library_page.dart';
 import 'settings_page.dart';
 import 'tasbih/tasbih_page.dart';
 import 'update/update_ui.dart';
 import 'worship/worship_page.dart';
-import 'world/world_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -131,7 +130,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final look = Look.of(context);
     final now = DateTime.now();
-    final times = settings.timesFor(now);
     final next = settings.nextPrayer(now);
 
     return MediaQuery.withClampedTextScaling(
@@ -151,7 +149,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   const SizedBox(height: 10),
                   _nextCard(look, next.key, next.value.difference(now)),
                   const SizedBox(height: 10),
-                  _timesRow(look, now, times, next.key),
+                  PrayerList(next: next),
                   const SizedBox(height: 10),
                   _actions(look),
                   const SizedBox(height: 10),
@@ -338,60 +336,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _timesRow(
-    Look look,
-    DateTime now,
-    Map<String, DateTime> times,
-    String next,
-  ) {
-    // الشروق للعرض فقط، ولا يدخل في جدولة الأذان.
-    final items = <(String, DateTime, IconData, List<Color>)>[
-      ('الفجر', times['الفجر']!, Icons.nights_stay_rounded, gLime),
-      ('الشروق', sunrise(settings, now), Icons.wb_twilight_rounded, gLime),
-      ('الظهر', times['الظهر']!, Icons.light_mode_rounded, gTeal),
-      ('العصر', times['العصر']!, Icons.wb_sunny_rounded, gSky),
-      ('المغرب', times['المغرب']!, Icons.brightness_4_rounded, gSky),
-      ('العشاء', times['العشاء']!, Icons.bedtime_rounded, gNight),
-    ];
-
-    return Row(
-      children: [
-        for (final (name, time, icon, colors) in items)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Panel(
-                selected: name == next,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 3, vertical: 10),
-                child: Column(
-                  children: [
-                    GradientIcon(
-                      colors: name == next
-                          ? const [Colors.white, Colors.white]
-                          : colors,
-                      child: Icon(icon, size: 28, color: Colors.white),
-                    ),
-                    const SizedBox(height: 4),
-                    for (final text in [tr(name), DateFormat('HH:mm').format(time)])
-                      FittedBox(
-                        child: Text(
-                          text,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: name == next ? Colors.white : look.ink,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
   Widget _actions(Look look) {
     Widget action(IconData icon, String label, VoidCallback onTap) => Panel(
           onTap: onTap,
@@ -429,69 +373,74 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Widget _grid(Look look) {
-    Widget tile(
-            String title, Widget art, List<Color> colors, VoidCallback onTap) =>
+    Widget tile(String title, String subtitle, Widget art, VoidCallback onTap) =>
         Expanded(
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Panel(
+              onTap: onTap,
               child: Column(
                 children: [
-                  Container(
-                    width: 62,
-                    height: 62,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: look.card,
-                      borderRadius: BorderRadius.circular(16),
+                  SizedBox(height: 64, child: Center(child: GlowBadge(child: art))),
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    child: Text(
+                      tr(title),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: look.ink,
+                      ),
                     ),
-                    child: GradientIcon(colors: colors, child: art),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    tr(title),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: look.ink),
+                  FittedBox(
+                    child: Text(
+                      tr(subtitle),
+                      style: TextStyle(fontSize: 11, color: look.ink),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
         );
-    Widget icon(IconData data) => Icon(data, size: 34, color: Colors.white);
+    Widget icon(IconData data) => Icon(data, size: 32, color: Look.classic ? const Color(0xff6b3a17) : Look.brown);
+    Widget picture(String file) => ClipRRect(
+          borderRadius: BorderRadius.circular(30),
+          child: Image.asset(Look.art('$file.jpg'),
+              width: 46, height: 46, fit: BoxFit.cover),
+        );
+
+    Widget asset(String file) =>
+        Image.asset(Look.art(file), width: 46, height: 46);
 
     // لا تتكرر هنا أقسام الشريط السفلي.
     return Column(
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            tile('الأذكار', icon(Icons.auto_stories_rounded), gLime,
-                () => _open(const AdhkarPage())),
-            tile('المسبحة الإلكترونية', const BeadsIcon(), gTeal,
-                () => _open(const TasbihPage())),
-            tile('المسجد القريب', icon(Icons.mosque_rounded), gLime, () {
+            tile('المسجد القريب', 'ابحث عن مسجدك', icon(Icons.mosque), () {
               _run(() => nativeChannel.invokeMethod<void>('nearbyMosques'));
             }),
-            tile('أصوات الأذان', icon(Icons.volume_up_rounded), gSky,
+            tile('الأذكار', 'طمأنينة قلبك', picture('tasbih'),
+                () => _open(const AdhkarPage())),
+            tile('أصوات الأذان', 'اختر المؤذن', icon(Icons.volume_up),
                 () => _open(const AdhanPage())),
           ],
         ),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            tile('المكتبة الإسلامية', icon(Icons.library_books_rounded), gGold,
+            tile('المسبحة الإلكترونية', 'عدّاد وأهداف', icon(Icons.touch_app),
+                () => _open(const TasbihPage())),
+            tile('المكتبة الإسلامية', 'أحاديث وسيرة', asset('ic_library.png'),
                 () => _open(const LibraryPage())),
-            tile('متابعة العبادات', icon(Icons.event_available_rounded), gTeal,
+            tile('متابعة العبادات', 'سجلك اليومي', asset('ic_worship.png'),
                 () => _open(const WorshipPage())),
-            tile('مساعد الصفا', icon(Icons.auto_awesome_rounded), gNight,
+          ],
+        ),
+        Row(
+          children: [
+            tile('مساعد الصفا', 'اسأل عن تفسير', icon(Icons.auto_awesome),
                 () => _open(const AiChatScreen())),
-            tile('مواقيت العالم', icon(Icons.public_rounded), gGold,
-                () => _open(const WorldPage())),
           ],
         ),
       ],
@@ -555,12 +504,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(8),
             child: Row(
               children: [
-                item(Icons.home_rounded, 'الرئيسية', toTop, active: true),
-                item(Icons.menu_book_rounded, 'القرآن', _openQuran),
-                item(Icons.explore_rounded, 'القبلة',
+                item(Icons.home_outlined, 'الرئيسية', toTop, active: true),
+                item(Icons.menu_book_outlined, 'القرآن', _openQuran),
+                item(Icons.explore_outlined, 'القبلة',
                     () => _open(const QiblaPage())),
-                item(Icons.bookmark_rounded, 'المفضلة', () => _openQuran(3)),
-                item(Icons.settings_rounded, 'الإعدادات', _openSettings),
+                item(Icons.bookmark_border, 'المفضلة', () => _openQuran(3)),
+                item(Icons.settings_outlined, 'الإعدادات', _openSettings),
               ],
             ),
           ),

@@ -10,32 +10,19 @@ import android.os.Build
 object PrayerScheduler {
     private const val REQUEST_CODE = 100
 
-    /** منبه مدن العالم: رمز طلب مستقل حتى لا يمس أذان المدينة الأساسية. */
-    private fun scheduleCity(context: Context) {
-        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val last = Store.prefs(context).getLong("city_last_fired", 0L)
-        val now = System.currentTimeMillis()
-        val after = if (last in now..now + 60_000L) last else now
-        val next = Store.alarms(context, "city_alarms").firstOrNull { it.time > after }
-        val intent = Intent(context, PrayerAlarmReceiver::class.java)
-        if (next != null) {
-            intent.putExtra("name", next.name).putExtra("time", next.time).putExtra("adhan", next.adhan)
-        }
+    /** يلغي منبه «مواقيت العالم» الباقي من 1.43.0: المنبهات لا تُمحى عند تحديث التطبيق. */
+    private fun cancelCityAlarm(context: Context) {
+        Store.prefs(context).edit().remove("city_alarms").remove("city_last_fired").apply()
         val pending = PendingIntent.getBroadcast(
-            context, 101, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        if (next == null) {
-            manager.cancel(pending)
-        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.time, pending)
-        } else {
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.time, pending)
-        }
+            context, 101, Intent(context, PrayerAlarmReceiver::class.java),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
+        pending.cancel()
     }
 
     fun scheduleNext(context: Context) {
-        scheduleCity(context)
+        cancelCityAlarm(context)
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         // الرمز نفسه دائماً، فيستبدل المنبه الجديد المنبه القديم.
         val intent = Intent(context, PrayerAlarmReceiver::class.java)

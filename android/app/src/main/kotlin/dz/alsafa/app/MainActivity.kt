@@ -41,13 +41,6 @@ class MainActivity : FlutterActivity() {
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "sync" -> sync(call)
-            "syncCities" -> {
-                val cities = call.argument<List<Map<String, Any>>>("alarms") ?: emptyList()
-                Store.prefs(this).edit()
-                    .putString("city_alarms", JSONArray(cities.map { JSONObject(it) }).toString())
-                    .apply()
-                PrayerScheduler.scheduleNext(this)
-            }
             "consumeLocate" -> {
                 val locate = intent?.action == Notifications.ACTION_LOCATE
                 if (locate) intent.action = Intent.ACTION_MAIN

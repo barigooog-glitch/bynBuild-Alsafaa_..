@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import '../tasbih/tasbih_model.dart' show dayKey;
 
+/// مفتاح سجل العبادات في التخزين.
+const worshipLogKey = 'worship_log';
+
 const worships = [
   'الفجر',
   'الظهر',

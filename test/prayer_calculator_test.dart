@@ -43,4 +43,11 @@ void main() {
       const Duration(minutes: 3),
     );
   });
+
+  test('12-hour clock', () {
+    expect(clock12(DateTime(2027, 1, 1, 0, 5), 'ar'), '12:05 ص');
+    expect(clock12(DateTime(2027, 1, 1, 12, 51), 'ar'), '12:51 م');
+    expect(clock12(DateTime(2027, 1, 1, 19, 9), 'en'), '7:09 PM');
+    expect(clock12(DateTime(2027, 1, 1, 6, 27), 'fr'), '6:27 AM');
+  });
 }

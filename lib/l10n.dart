@@ -10,7 +10,9 @@ String tr(String key, [Object? arg]) {
 }
 
 const _t = <String, List<String>>{
-  'مواقيت العالم': ['World times', 'Monde'],
+  'فُعّل أذان {}': ['{} adhan on', 'Adhan {} activé'],
+  'أُوقف أذان {}': ['{} adhan off', 'Adhan {} désactivé'],
+  'تشغيل الأذان': ['Turn adhan on', 'Activer l’adhan'],
   'مساعد الصفا': ['Al-Safa assistant', 'Assistant Al-Safa'],
   'اسأل عن تفسير': ['Ask about tafsir', 'Questions de tafsir'],
   'مسح المحادثة': ['Clear chat', 'Effacer la discussion'],

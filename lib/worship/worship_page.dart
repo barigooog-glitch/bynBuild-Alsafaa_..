@@ -23,7 +23,6 @@ class WorshipPage extends StatefulWidget {
 }
 
 class _WorshipPageState extends State<WorshipPage> {
-  static const _key = 'worship_log';
   SharedPreferences? prefs;
   WorshipLog log = WorshipLog();
 
@@ -41,7 +40,7 @@ class _WorshipPageState extends State<WorshipPage> {
     if (!mounted) return;
     setState(() {
       prefs = p;
-      log = WorshipLog.decode(p.getString(_key));
+      log = WorshipLog.decode(p.getString(worshipLogKey));
     });
   }
 
@@ -168,7 +167,7 @@ class _WorshipPageState extends State<WorshipPage> {
             value: done,
             onChanged: (_) {
               setState(() => log.toggle(day, item));
-              prefs!.setString(_key, log.encode());
+              prefs!.setString(worshipLogKey, log.encode());
             },
           ),
         ),

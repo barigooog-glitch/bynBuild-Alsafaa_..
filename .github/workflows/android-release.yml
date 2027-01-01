@@ -33,6 +33,8 @@ jobs:
       - run: bash tool/fetch_library.sh
       # يحذف ملفات المساعد القديمة الباقية في المستودع.
       - run: rm -rf lib/assistant server test/assistant_api_test.dart
+      # يحذف ملفات «مواقيت العالم» (1.43.0) الباقية في المستودع.
+      - run: rm -rf lib/world lib/art_icons.dart test/world_test.dart
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
