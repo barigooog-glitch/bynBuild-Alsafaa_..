@@ -8,7 +8,7 @@ import '../extras.dart';
 import '../l10n.dart';
 import 'tasbih_model.dart';
 
-const _background = Color(0xff181a1c);
+const _background = darkBackground;
 const _ink = Color(0xffdedede);
 const _beadColors = [
   Color(0xff4a4a4a),

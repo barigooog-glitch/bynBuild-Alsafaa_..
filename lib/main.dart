@@ -49,11 +49,14 @@ class AlSafaApp extends StatelessWidget {
             colorScheme: ColorScheme.fromSeed(
               seedColor: seed,
               brightness: Brightness.dark,
+            ).copyWith(
+              surface: darkBackground,
+              surfaceContainerLowest: darkBackground,
+              surfaceContainerLow: darkSurface,
+              surfaceContainer: darkSurface,
+              surfaceContainerHigh: darkSurface,
             ),
-            scaffoldBackgroundColor:
-                settings.classic
-                ? null
-                : Color(Look.green ? 0xff08180f : 0xff081522),
+            scaffoldBackgroundColor: darkBackground,
           ),
           home: const HomePage(),
         );

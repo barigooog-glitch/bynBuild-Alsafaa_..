@@ -7,6 +7,10 @@ import 'app_settings.dart';
 import 'events/islamic_events.dart';
 import 'prayer_calculator.dart';
 
+/// ألوان الوضع الداكن: موحدة لكل المظاهر.
+const darkBackground = Color(0xff161a1d);
+const darkSurface = Color(0xff232c33);
+
 /// ألوان الواجهة في الوضعين الفاتح والمظلم.
 class Look {
   const Look._(this.dark);
@@ -43,16 +47,12 @@ class Look {
   static String folder(String name) =>
       'assets/images/$name${green ? '_green' : ''}';
 
-  Color get background => Color(classic
-      ? (dark ? 0xff1b140f : 0xffead6c2)
-      : green
-          ? (dark ? 0xff08180f : 0xffeaf6ee)
-          : (dark ? 0xff081522 : 0xffeaf4fb));
-  Color get card => Color(classic
-      ? (dark ? 0xff33261c : 0xfffaeee2)
-      : green
-          ? (dark ? 0xff102a1c : 0xfff8fdf9)
-          : (dark ? 0xff122a44 : 0xfff8fcff));
+  Color get background => dark
+      ? darkBackground
+      : Color(classic ? 0xffead6c2 : (green ? 0xffeaf6ee : 0xffeaf4fb));
+  Color get card => dark
+      ? darkSurface
+      : Color(classic ? 0xfffaeee2 : (green ? 0xfff8fdf9 : 0xfff8fcff));
   Color get ink => Color(classic
       ? (dark ? 0xfffbead8 : 0xff3d210f)
       : green
@@ -67,7 +67,9 @@ ThemeData quranTheme(BuildContext context) {
     colorScheme: ColorScheme.fromSeed(
         seedColor: Color(AppSettings.instance.seed), brightness: brightness),
     scaffoldBackgroundColor:
-        brightness == Brightness.dark ? null : const Color(0xfffff8ea),
+        brightness == Brightness.dark
+        ? darkBackground
+        : const Color(0xfffff8ea),
   );
 }
 
