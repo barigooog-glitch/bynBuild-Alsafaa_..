@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'adhan_page.dart';
 import 'ads.dart';
 import 'ai/ai_chat_screen.dart';
+import 'ai/ai_robot.dart';
 import 'cards/cards_page.dart';
 import 'adhkar_page.dart';
 import 'app_settings.dart';
@@ -448,7 +449,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 () => _open(const KhatmaPage())),
             tile('دليل الحج والعمرة', 'خطوة بخطوة', icon(Icons.map_outlined),
                 () => _open(const HajjPage())),
-            tile('مساعد الصفا AI', 'اسأل عن تفسير', icon(Icons.auto_awesome),
+            tile('مساعد الصفا AI', 'اسأل عن تفسير', const AiRobot(),
                 () => _open(const AiChatScreen())),
           ],
         ),
