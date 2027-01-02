@@ -159,6 +159,8 @@ const esStrings = <String, String>{
   'أذان الحرم المكي 1': 'Adhan del Haram de La Meca 1',
   'أذان الحرم المكي 2': 'Adhan del Haram de La Meca 2',
   'أذان إضافي': 'Adhan adicional',
+  'سيراج العزاوي': 'Siraj Al-Azzawi',
+  'محمد اللحيدان': 'Mohammed Al-Luhaidan',
   'القرآن الكريم - 60 حزباً': 'Sagrado Corán - 60 hizbs',
   'الحزب {}': 'Hizb {}',
   'الصفحة {}': 'Página {}',

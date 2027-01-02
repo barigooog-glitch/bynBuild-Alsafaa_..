@@ -18,6 +18,8 @@ class _AdhanPageState extends State<AdhanPage> {
     'أذان الحرم المكي 1',
     'أذان الحرم المكي 2',
     'أذان إضافي',
+    'سيراج العزاوي',
+    'محمد اللحيدان',
   ];
   final settings = AppSettings.instance;
 

@@ -159,6 +159,8 @@ const trStrings = <String, String>{
   'أذان الحرم المكي 1': 'Mekke Harem ezanı 1',
   'أذان الحرم المكي 2': 'Mekke Harem ezanı 2',
   'أذان إضافي': 'Ek ezan',
+  'سيراج العزاوي': 'Siraç el-Azzavi',
+  'محمد اللحيدان': 'Muhammed el-Luhaydan',
   'القرآن الكريم - 60 حزباً': 'Kur’an-ı Kerim - 60 hizib',
   'الحزب {}': 'Hizib {}',
   'الصفحة {}': 'Sayfa {}',

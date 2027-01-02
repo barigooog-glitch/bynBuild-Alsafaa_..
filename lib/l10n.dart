@@ -190,6 +190,8 @@ const _t = <String, List<String>>{
   'أذان الحرم المكي 1': ['Makkah Haram adhan 1', 'Adhan de La Mecque 1'],
   'أذان الحرم المكي 2': ['Makkah Haram adhan 2', 'Adhan de La Mecque 2'],
   'أذان إضافي': ['Extra adhan', 'Adhan supplémentaire'],
+  'سيراج العزاوي': ['Siraj Al-Azzawi', 'Siraj Al-Azzawi'],
+  'محمد اللحيدان': ['Mohammed Al-Luhaidan', 'Mohammed Al-Luhaidan'],
   'القرآن الكريم - 60 حزباً': ['Holy Quran - 60 hizbs', 'Saint Coran - 60 hizbs'],
   'الحزب {}': ['Hizb {}', 'Hizb {}'],
   'الصفحة {}': ['Page {}', 'Page {}'],
