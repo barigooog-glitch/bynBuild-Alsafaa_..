@@ -1,5 +1,7 @@
 /// ترجمة الواجهة (tr). المفتاح هو النص العربي.
 const trStrings = <String, String>{
+  'تم النسخ': 'Kopyalandı',
+  'الأدعية': 'Dualar',
   'الختمة': 'Hatim',
   'وردك اليومي': 'Günlük vird',
   'دليل الحج والعمرة': 'Hac ve umre rehberi',

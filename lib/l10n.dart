@@ -31,6 +31,8 @@ String tr(String key, [Object? arg]) {
 }
 
 const _t = <String, List<String>>{
+  'تم النسخ': ['Copied', 'Copié'],
+  'الأدعية': ['Supplications', 'Invocations'],
   'الختمة': ['Khatma', 'Khatma'],
   'وردك اليومي': ['Daily portion', 'Portion du jour'],
   'دليل الحج والعمرة': ['Hajj & Umrah guide', 'Guide Hajj et Omra'],

@@ -1,5 +1,7 @@
 /// ترجمة الواجهة (es). المفتاح هو النص العربي.
 const esStrings = <String, String>{
+  'تم النسخ': 'Copiado',
+  'الأدعية': 'Súplicas',
   'الختمة': 'Jatma',
   'وردك اليومي': 'Tu porción diaria',
   'دليل الحج والعمرة': 'Guía de Hayy y Umrah',
