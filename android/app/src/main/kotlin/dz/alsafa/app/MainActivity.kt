@@ -58,13 +58,13 @@ class MainActivity : FlutterActivity() {
                 return
             }
             "testNotification" -> Notifications.test(this)
-            "testAdhan" -> AdhanService.play(this, Store.t(this, "(تجربة)", "(test)", "(test)"))
+            "testAdhan" -> AdhanService.play(this, Store.t(this, "(تجربة)", "(test)", "(test)", "(deneme)", "(prueba)", "（テスト）"))
             "stopAdhan" -> AdhanService.stop(this)
             "testVibration" -> AdhanVibration.play(this)
             "openExactAlarmSettings" -> openExactAlarmSettings()
             "openAppSettings" -> openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             "nearbyMosques" -> startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(Store.t(this, "مسجد", "mosque", "mosquée")))),
+                Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(Store.t(this, "مسجد", "mosque", "mosquée", "cami", "mezquita", "モスク")))),
             )
             "setAdhan" -> Store.prefs(this).edit()
                 .putString("adhan_uri", "android.resource://$packageName/raw/${call.argument<String>("res")}")
@@ -289,7 +289,7 @@ class MainActivity : FlutterActivity() {
     private fun displayName(uri: Uri): String =
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
-        } ?: Store.t(this, "ملف صوتي", "Audio file", "Fichier audio")
+        } ?: Store.t(this, "ملف صوتي", "Audio file", "Fichier audio", "Ses dosyası", "Archivo de audio", "音声ファイル")
 
     private companion object {
         const val NOTIFICATION_REQUEST = 10

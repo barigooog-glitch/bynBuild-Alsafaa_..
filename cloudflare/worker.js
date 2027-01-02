@@ -34,7 +34,8 @@ function prompt(language, sources) {
   const block = sources
     .map((s, i) => `[${i + 1}] (${clip(s?.source, 40)} ${clip(s?.ref, 40)}): ${clip(s?.text, 700)}`)
     .join("\n");
-  const lang = language.startsWith("fr") ? "الفرنسية" : language.startsWith("en") ? "الإنجليزية" : "العربية";
+  const names = { en: "الإنجليزية", fr: "الفرنسية", tr: "التركية", es: "الإسبانية", ja: "اليابانية" };
+  const lang = names[language.slice(0, 2)] || "العربية";
   return [
     "أنت «مساعد الصفا»، مساعد في تطبيق إسلامي، تجيب عن القرآن والعبادات بأدب ووضوح واختصار.",
     `أجب باللغة ${lang}. رُدّ على التحية بمثلها.`,

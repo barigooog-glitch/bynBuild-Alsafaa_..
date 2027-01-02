@@ -97,7 +97,7 @@ object Updater {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
                 NotificationChannel(
-                    "alsafa_update", Store.t(context, "التحديثات", "Updates", "Mises à jour"),
+                    "alsafa_update", Store.t(context, "التحديثات", "Updates", "Mises à jour", "Güncellemeler", "Actualizaciones", "アップデート"),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )
@@ -107,8 +107,8 @@ object Updater {
         manager.notify(
             7105,
             Notifications.builder(context, "alsafa_update")
-                .setContentTitle(Store.t(context, "تم تحديث AL SAFA", "AL SAFA updated", "AL SAFA mis à jour"))
-                .setContentText(Store.t(context, "الإصدار $version — اضغط للفتح", "Version $version — tap to open", "Version $version — touchez pour ouvrir"))
+                .setContentTitle(Store.t(context, "تم تحديث AL SAFA", "AL SAFA updated", "AL SAFA mis à jour", "AL SAFA güncellendi", "AL SAFA actualizada", "AL SAFAを更新しました"))
+                .setContentText(Store.t(context, "الإصدار $version — اضغط للفتح", "Version $version — tap to open", "Version $version — touchez pour ouvrir", "Sürüm $version — açmak için dokunun", "Versión $version — toca para abrir", "バージョン $version — タップして開く"))
                 .setAutoCancel(true)
                 .build(),
         )

@@ -44,7 +44,7 @@ class AdhanService : Service() {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDeleteIntent(stop)
-            .addAction(android.R.drawable.ic_media_pause, Store.t(this, "إيقاف", "Stop", "Arrêter"), stop)
+            .addAction(android.R.drawable.ic_media_pause, Store.t(this, "إيقاف", "Stop", "Arrêter", "Durdur", "Detener", "停止"), stop)
             .build()
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK

@@ -181,19 +181,54 @@ class _ReaderPageState extends State<ReaderPage> {
                       IconButton(
                           tooltip: tr('نسخ'),
                           icon: const Icon(Icons.copy),
-                          onPressed: () => Clipboard.setData(ClipboardData(
-                              text:
-                                  '${a.plain}\n[${quran.names[a.surah - 1]}: ${a.number}]'))),
+                          onPressed: () async {
+                            final code = store.translation(lang);
+                            final meaning = code.isEmpty
+                                ? ''
+                                : '\n${(await loadTranslation(code))[a.index]}';
+                            await Clipboard.setData(ClipboardData(
+                                text:
+                                    '${a.plain}$meaning\n[${quran.names[a.surah - 1]}: ${a.number}]'));
+                          }),
                     ]),
+                    Text(a.text,
+                        textDirection: TextDirection.rtl,
+                        style: const TextStyle(
+                            fontFamily: 'Hafs', fontSize: 26)),
+                    const Divider(),
+                    Text(tr('ترجمة المعاني'),
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    DropdownButton<String>(
+                        isExpanded: true,
+                        value: store.translation(lang),
+                        items: [
+                          DropdownMenuItem(
+                              value: '', child: Text(tr('بدون ترجمة'))),
+                          for (final t in translators.entries)
+                            DropdownMenuItem(
+                                value: t.key, child: Text(t.value)),
+                        ],
+                        onChanged: (v) async {
+                          await store.setTranslation(v!);
+                          refresh(() {});
+                        }),
+                    if (store.translation(lang).isNotEmpty)
+                      FutureBuilder<List<String>>(
+                        key: ValueKey(store.translation(lang)),
+                        future: loadTranslation(store.translation(lang)),
+                        builder: (_, meaning) => meaning.hasData
+                            ? Text(meaning.data![a.index],
+                                textDirection: TextDirection.ltr,
+                                style: const TextStyle(
+                                    fontSize: 17, height: 1.6))
+                            : const LinearProgressIndicator(),
+                      ),
+                    const Divider(),
                     Directionality(
                       textDirection: TextDirection.rtl,
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(a.text,
-                                style: const TextStyle(
-                                    fontFamily: 'Hafs', fontSize: 26)),
-                            const Divider(),
                             const Text('التفسير الميسر',
                                 style: TextStyle(fontWeight: FontWeight.bold)),
                             Text(tafsir, style: const TextStyle(height: 1.8)),

@@ -120,7 +120,7 @@ object QuranAudio {
             current.setOnCompletionListener { next(context, reciter, surah, ayah + 1, to) }
             current.setOnErrorListener { _, _, _ ->
                 stop()
-                android.widget.Toast.makeText(context, Store.t(context, "تعذر تشغيل التلاوة", "Could not play recitation", "Lecture impossible"), android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, Store.t(context, "تعذر تشغيل التلاوة", "Could not play recitation", "Lecture impossible", "Tilavet çalınamadı", "No se pudo reproducir la recitación", "読誦を再生できません"), android.widget.Toast.LENGTH_LONG).show()
                 true
             }
             current.prepareAsync()

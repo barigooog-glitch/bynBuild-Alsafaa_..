@@ -71,7 +71,7 @@ class UpdateCheckJob : JobService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
                 NotificationChannel(
-                    CHANNEL, Store.t(this, "التحديثات", "Updates", "Mises à jour"),
+                    CHANNEL, Store.t(this, "التحديثات", "Updates", "Mises à jour", "Güncellemeler", "Actualizaciones", "アップデート"),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )
@@ -79,8 +79,8 @@ class UpdateCheckJob : JobService() {
         manager.notify(
             NOTIFICATION_ID,
             Notifications.builder(this, CHANNEL)
-                .setContentTitle(Store.t(this, "تحديث جديد لتطبيق AL SAFA", "AL SAFA update available", "Mise à jour AL SAFA disponible"))
-                .setContentText(Store.t(this, "الإصدار $version — اضغط للتحديث", "Version $version — tap to update", "Version $version — touchez pour mettre à jour"))
+                .setContentTitle(Store.t(this, "تحديث جديد لتطبيق AL SAFA", "AL SAFA update available", "Mise à jour AL SAFA disponible", "AL SAFA güncellemesi var", "Actualización de AL SAFA disponible", "AL SAFAの更新があります"))
+                .setContentText(Store.t(this, "الإصدار $version — اضغط للتحديث", "Version $version — tap to update", "Version $version — touchez pour mettre à jour", "Sürüm $version — güncellemek için dokunun", "Versión $version — toca para actualizar", "バージョン $version — タップして更新"))
                 .setContentIntent(Notifications.openUpdate(this))
                 .setAutoCancel(true)
                 .build(),

@@ -66,6 +66,21 @@ Future<Map<String, dynamic>> loadGharib() => _gharib ??= rootBundle
     .loadString('assets/quran/gharib.json')
     .then((s) => jsonDecode(s) as Map<String, dynamic>);
 
+/// ترجمات معاني القرآن المتوفرة: رمز اللغة واسم المترجم.
+const translators = {
+  'en': 'English — Saheeh International',
+  'fr': 'Français — Muhammad Hamidullah',
+  'tr': 'Türkçe — Diyanet İşleri',
+  'es': 'Español — Muhammad Isa García',
+  'ja': '日本語 — 三田了一',
+};
+
+final _translations = <String, Future<List<String>>>{};
+Future<List<String>> loadTranslation(String code) =>
+    _translations[code] ??= rootBundle
+        .loadString('assets/quran/translations/$code.json')
+        .then((s) => List<String>.from(jsonDecode(s) as List));
+
 /// آخر موضع، المفضلة، العلامات، حجم الخط والقارئ.
 class QuranStore {
   QuranStore(this.p);
@@ -79,6 +94,15 @@ class QuranStore {
   set size(double v) => p.setDouble('q_size', v);
   String get reciter => p.getString('q_reciter') ?? 'Alafasy_128kbps';
   set reciter(String v) => p.setString('q_reciter', v);
+
+  /// رمز الترجمة المختارة، و'' لإخفائها. قبل الاختيار تتبع لغة الواجهة.
+  String translation(String uiLanguage) {
+    final code = p.getString('q_translation') ?? uiLanguage;
+    return translators.containsKey(code) ? code : '';
+  }
+
+  Future<void> setTranslation(String code) =>
+      p.setString('q_translation', code);
 
   List<int> _list(String k) =>
       (p.getStringList(k) ?? []).map(int.parse).toList()..sort();

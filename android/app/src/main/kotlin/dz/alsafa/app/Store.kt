@@ -11,22 +11,29 @@ object Store {
         context.getSharedPreferences("alsafa", Context.MODE_PRIVATE)
 
     /** يختار النص حسب لغة التطبيق. */
-    fun t(context: Context, ar: String, en: String, fr: String): String =
+    fun t(context: Context, ar: String, en: String, fr: String, tr: String, es: String, ja: String): String =
         when (prefs(context).getString("lang", "ar")) {
             "en" -> en
             "fr" -> fr
+            "tr" -> tr
+            "es" -> es
+            "ja" -> ja
             else -> ar
         }
 
     fun prayerName(context: Context, ar: String): String {
         val latin = mapOf("الفجر" to "Fajr", "الظهر" to "Dhuhr", "العصر" to "Asr",
             "المغرب" to "Maghrib", "العشاء" to "Isha")[ar] ?: return ar
-        return t(context, ar, latin, latin)
+        val turkish = mapOf("Fajr" to "Sabah", "Dhuhr" to "Öğle", "Asr" to "İkindi",
+            "Maghrib" to "Akşam", "Isha" to "Yatsı").getValue(latin)
+        val japanese = mapOf("Fajr" to "ファジュル", "Dhuhr" to "ズフル", "Asr" to "アスル",
+            "Maghrib" to "マグリブ", "Isha" to "イシャー").getValue(latin)
+        return t(context, ar, latin, latin, turkish, latin, japanese)
     }
 
     fun prayerTitle(context: Context, name: String): String {
         val p = prayerName(context, name)
-        return t(context, "حان الآن وقت صلاة $p", "It is time for $p prayer", "C’est l’heure de la prière $p")
+        return t(context, "حان الآن وقت صلاة $p", "It is time for $p prayer", "C’est l’heure de la prière $p", "$p namazı vakti girdi", "Es la hora de la oración de $p", "${p}の礼拝の時刻です")
     }
 
     fun persistent(context: Context) = prefs(context).getBoolean("persistent_enabled", false)

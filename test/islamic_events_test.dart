@@ -21,7 +21,7 @@ void main() {
 
   test('every day of three years gives complete messages', () {
     for (var i = 0; i < 1100; i++) {
-      for (final lang in ['ar', 'en', 'fr']) {
+      for (final lang in ['ar', 'en', 'fr', 'tr', 'es', 'ja']) {
         final events = islamicEvents(DateTime(2026, 12, 30 + i), lang);
         for (final kind in [
           EventKind.ramadan,

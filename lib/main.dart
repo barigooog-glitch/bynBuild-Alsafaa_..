@@ -28,7 +28,7 @@ class AlSafaApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           onGenerateTitle: (_) => 'AL SAFA',
           locale: Locale(lang),
-          supportedLocales: const [Locale('ar'), Locale('en'), Locale('fr')],
+          supportedLocales: [for (final code in languages.keys) Locale(code)],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           themeMode: settings.themeMode,
           builder: (context, child) => MediaQuery(

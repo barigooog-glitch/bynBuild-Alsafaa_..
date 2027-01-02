@@ -1,15 +1,59 @@
 import 'l10n_adhkar.dart';
+import 'l10n_es.dart';
+import 'l10n_ja.dart';
+import 'l10n_tr.dart';
 
-/// اللغة الحالية: ar أو en أو fr. النص العربي هو مفتاح الترجمة.
+/// لغات الواجهة: الرمز واسم اللغة كما يكتبه أهلها.
+const languages = {
+  'ar': 'العربية',
+  'en': 'English',
+  'fr': 'Français',
+  'tr': 'Türkçe',
+  'es': 'Español',
+  'ja': '日本語',
+};
+
+/// اللغة الحالية: أحد مفاتيح [languages]. النص العربي هو مفتاح الترجمة.
 String lang = 'ar';
 
 String tr(String key, [Object? arg]) {
   final row = _t[key] ?? adhkarTitles[key];
-  final text = row == null || lang == 'ar' ? key : row[lang == 'en' ? 0 : 1];
+  final text = switch (lang) {
+        'en' => row?[0],
+        'fr' => row?[1],
+        'tr' => trStrings[key],
+        'es' => esStrings[key],
+        'ja' => jaStrings[key],
+        _ => null,
+      } ??
+      key;
   return arg == null ? text : text.replaceFirst('{}', '$arg');
 }
 
 const _t = <String, List<String>>{
+  'الختمة': ['Khatma', 'Khatma'],
+  'وردك اليومي': ['Daily portion', 'Portion du jour'],
+  'دليل الحج والعمرة': ['Hajj & Umrah guide', 'Guide Hajj et Omra'],
+  'خطوة بخطوة': ['Step by step', 'Étape par étape'],
+  'اختر مدة الختمة': ['Choose the duration', 'Choisissez la durée'],
+  '{} يوماً': ['{} days', '{} jours'],
+  'نحو {} صفحة في اليوم': ['About {} pages a day', 'Environ {} pages par jour'],
+  'حذف الختمة؟': ['Delete this khatma?', 'Supprimer la khatma ?'],
+  'حذف الختمة': ['Delete khatma', 'Supprimer la khatma'],
+  'الصفحات المقروءة: {}': ['Pages read: {}', 'Pages lues : {}'],
+  'أتممت الختمة، تقبل الله منك': ['Khatma complete, may God accept it', 'Khatma terminée, qu’Allah l’accepte'],
+  'أتممت ورد اليوم': ['Today’s portion is done', 'Portion du jour terminée'],
+  'ورد اليوم: من صفحة {}': ['Today: pages {}', 'Aujourd’hui : pages {}'],
+  'تسجيل الورد كمقروء': ['Mark portion as read', 'Marquer comme lue'],
+  'صفحة أقل': ['One page less', 'Une page de moins'],
+  'صفحة أكثر': ['One page more', 'Une page de plus'],
+  'تعديل الصفحات': ['Adjust pages', 'Ajuster les pages'],
+  'إعادة ضبط العلامات': ['Reset checkmarks', 'Réinitialiser les coches'],
+  'العمرة': ['Umrah', 'Omra'],
+  'الحج': ['Hajj', 'Hajj'],
+  'فوائد': ['Notes', 'Notes'],
+  'ترجمة المعاني': ['Translation of meanings', 'Traduction des sens'],
+  'بدون ترجمة': ['No translation', 'Sans traduction'],
   'خيارات خصوصية الإعلانات': ['Ad privacy options', 'Options de confidentialité des annonces'],
   'فُعّل أذان {}': ['{} adhan on', 'Adhan {} activé'],
   'أُوقف أذان {}': ['{} adhan off', 'Adhan {} désactivé'],

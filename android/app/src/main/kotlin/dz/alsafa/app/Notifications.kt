@@ -37,19 +37,19 @@ object Notifications {
             if (mute) channel.setSound(null, null)
             manager(context).createNotificationChannel(channel)
         }
-        channel(PERSISTENT, Store.t(context, "الإشعار الدائم", "Persistent notification", "Notification permanente"), NotificationManager.IMPORTANCE_LOW, true)
+        channel(PERSISTENT, Store.t(context, "الإشعار الدائم", "Persistent notification", "Notification permanente", "Kalıcı bildirim", "Notificación permanente", "常駐通知"), NotificationManager.IMPORTANCE_LOW, true)
         // صوت الأذان يشغّله AdhanService، لذا القناة نفسها صامتة.
-        channel(ADHAN, Store.t(context, "الأذان", "Adhan", "Adhan"), NotificationManager.IMPORTANCE_HIGH, true)
+        channel(ADHAN, Store.t(context, "الأذان", "Adhan", "Adhan", "Ezan", "Adhan", "アザーン"), NotificationManager.IMPORTANCE_HIGH, true)
         manager(context).deleteNotificationChannel("alsafa_prayer_sound")
-        val adhan = NotificationChannel(PRAYER_SOUND, Store.t(context, "تنبيهات الصلاة بالأذان", "Prayer alerts with adhan", "Alertes avec adhan"), NotificationManager.IMPORTANCE_HIGH)
+        val adhan = NotificationChannel(PRAYER_SOUND, Store.t(context, "تنبيهات الصلاة بالأذان", "Prayer alerts with adhan", "Alertes avec adhan", "Ezanlı namaz uyarıları", "Avisos de oración con adhan", "アザーン付き礼拝通知"), NotificationManager.IMPORTANCE_HIGH)
         adhan.setSound(
             android.net.Uri.parse("android.resource://${context.packageName}/raw/adhan_1"),
             android.media.AudioAttributes.Builder()
                 .setUsage(android.media.AudioAttributes.USAGE_ALARM).build(),
         )
         manager(context).createNotificationChannel(adhan)
-        channel(PRAYER_SILENT, Store.t(context, "تنبيهات الصلاة الصامتة", "Silent prayer alerts", "Alertes silencieuses"), NotificationManager.IMPORTANCE_DEFAULT, true)
-        channel(TEST, Store.t(context, "اختبار AL SAFA", "AL SAFA test", "Test AL SAFA"), NotificationManager.IMPORTANCE_DEFAULT, true)
+        channel(PRAYER_SILENT, Store.t(context, "تنبيهات الصلاة الصامتة", "Silent prayer alerts", "Alertes silencieuses", "Sessiz namaz uyarıları", "Avisos de oración silenciosos", "無音の礼拝通知"), NotificationManager.IMPORTANCE_DEFAULT, true)
+        channel(TEST, Store.t(context, "اختبار AL SAFA", "AL SAFA test", "Test AL SAFA", "AL SAFA testi", "Prueba de AL SAFA", "AL SAFAテスト"), NotificationManager.IMPORTANCE_DEFAULT, true)
     }
 
     fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
@@ -107,12 +107,12 @@ object Notifications {
             .setPriority(NotificationCompat.PRIORITY_LOW)
         if (shown == null) {
             return builder.setContentTitle("AL SAFA")
-                .setContentText(Store.t(context, "افتح التطبيق لتحديث المواقيت", "Open the app to update times", "Ouvrez l’application pour actualiser")).build()
+                .setContentText(Store.t(context, "افتح التطبيق لتحديث المواقيت", "Open the app to update times", "Ouvrez l’application pour actualiser", "Vakitleri güncellemek için uygulamayı açın", "Abre la app para actualizar los horarios", "アプリを開いて時刻を更新してください")).build()
         }
         val date = Date(shown.time)
         val half = java.util.Calendar.getInstance().apply { time = date }.get(java.util.Calendar.AM_PM)
         val clock = SimpleDateFormat("hh:mm", Locale.US).format(date) +
-            if (half == java.util.Calendar.AM) Store.t(context, " ص", " AM", " AM") else Store.t(context, " م", " PM", " PM")
+            if (half == java.util.Calendar.AM) Store.t(context, " ص", " AM", " AM", " ÖÖ", " AM", " AM") else Store.t(context, " م", " PM", " PM", " ÖS", " PM", " PM")
         val header = listOf(Store.hijri(context, now), Store.prefs(context).getString("city", "") ?: "")
             .filter { it.isNotEmpty() }.joinToString("  |  ")
         val after = shown.time <= now
@@ -131,8 +131,8 @@ object Notifications {
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(views)
             .setCustomBigContentView(views)
-            .addAction(0, Store.t(context, "افتح AL SAFA", "Open AL SAFA", "Ouvrir AL SAFA"), openApp(context))
-            .addAction(0, Store.t(context, "تحديث الموقع", "Update location", "Actualiser la position"), updateLocation(context))
+            .addAction(0, Store.t(context, "افتح AL SAFA", "Open AL SAFA", "Ouvrir AL SAFA", "AL SAFA’yı aç", "Abrir AL SAFA", "AL SAFAを開く"), openApp(context))
+            .addAction(0, Store.t(context, "تحديث الموقع", "Update location", "Actualiser la position", "Konumu güncelle", "Actualizar ubicación", "現在地を更新"), updateLocation(context))
             .build()
     }
 
@@ -160,7 +160,7 @@ object Notifications {
             TEST_ID,
             builder(context, TEST)
                 .setContentTitle("AL SAFA")
-                .setContentText(Store.t(context, "هذا إشعار اختباري", "This is a test notification", "Ceci est une notification de test"))
+                .setContentText(Store.t(context, "هذا إشعار اختباري", "This is a test notification", "Ceci est une notification de test", "Bu bir deneme bildirimidir", "Esta es una notificación de prueba", "これはテスト通知です"))
                 .setAutoCancel(true)
                 .build(),
         )

@@ -122,14 +122,14 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SizedBox(height: 10),
           _section(Icons.language, 'اللغة', [
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'ar', label: Text('العربية')),
-                ButtonSegment(value: 'en', label: Text('English')),
-                ButtonSegment(value: 'fr', label: Text('Français')),
+            DropdownButton<String>(
+              isExpanded: true,
+              value: lang,
+              items: [
+                for (final l in languages.entries)
+                  DropdownMenuItem(value: l.key, child: Text(l.value)),
               ],
-              selected: {lang},
-              onSelectionChanged: (v) => _change(() => lang = v.first),
+              onChanged: (v) => _change(() => lang = v!),
             ),
           ]),
           _section(Icons.color_lens, 'اختر واجهة تطبيقك', [
