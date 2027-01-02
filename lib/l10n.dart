@@ -31,6 +31,14 @@ String tr(String key, [Object? arg]) {
 }
 
 const _t = <String, List<String>>{
+  'بطاقات الأدعية': ['Dua cards', 'Cartes d’invocations'],
+  'صمّم وشارك': ['Design and share', 'Créez et partagez'],
+  'صورة من الهاتف': ['Photo from phone', 'Photo du téléphone'],
+  'نص البطاقة': ['Card text', 'Texte de la carte'],
+  'إطار': ['Frame', 'Cadre'],
+  'فاصل': ['Divider', 'Séparateur'],
+  'مشاركة': ['Share', 'Partager'],
+  'تعذّر تنفيذ العملية': ['Something went wrong', 'Une erreur est survenue'],
   'تم النسخ': ['Copied', 'Copié'],
   'الأدعية': ['Supplications', 'Invocations'],
   'الختمة': ['Khatma', 'Khatma'],

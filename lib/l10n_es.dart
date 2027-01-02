@@ -1,5 +1,13 @@
 /// ترجمة الواجهة (es). المفتاح هو النص العربي.
 const esStrings = <String, String>{
+  'بطاقات الأدعية': 'Tarjetas de súplicas',
+  'صمّم وشارك': 'Diseña y comparte',
+  'صورة من الهاتف': 'Foto del teléfono',
+  'نص البطاقة': 'Texto de la tarjeta',
+  'إطار': 'Marco',
+  'فاصل': 'Separador',
+  'مشاركة': 'Compartir',
+  'تعذّر تنفيذ العملية': 'Algo salió mal',
   'تم النسخ': 'Copiado',
   'الأدعية': 'Súplicas',
   'الختمة': 'Jatma',

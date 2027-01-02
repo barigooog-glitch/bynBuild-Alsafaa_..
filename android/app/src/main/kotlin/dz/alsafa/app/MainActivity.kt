@@ -17,6 +17,7 @@ import org.json.JSONObject
 
 class MainActivity : FlutterActivity() {
     private var pickResult: MethodChannel.Result? = null
+    private var imageResult: MethodChannel.Result? = null
     private var notificationResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -120,6 +121,19 @@ class MainActivity : FlutterActivity() {
                 }.start()
                 return
             }
+            "pickImage" -> {
+                if (imageResult != null) {
+                    result.success(null)
+                    return
+                }
+                startActivityForResult(
+                    Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),
+                    IMAGE_REQUEST,
+                )
+                imageResult = result
+                return
+            }
+            "shareImage" -> shareImage(call.argument<ByteArray>("png")!!)
             "pickAdhan" -> {
                 pickAdhan(result)
                 return
@@ -264,8 +278,38 @@ class MainActivity : FlutterActivity() {
         pickResult = result
     }
 
+    private fun shareImage(png: ByteArray) {
+        val dir = java.io.File(cacheDir, "cards").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() }
+        val file = java.io.File(dir, "al-safa-${System.currentTimeMillis()}.png")
+        file.writeBytes(png)
+        val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.cards", file)
+        val send = Intent(Intent.ACTION_SEND).setType("image/png")
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = android.content.ClipData.newRawUri("", uri)
+        startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == IMAGE_REQUEST) {
+            val image = imageResult ?: return
+            imageResult = null
+            val picked = data?.data
+            if (resultCode != Activity.RESULT_OK || picked == null) {
+                image.success(null)
+                return
+            }
+            try {
+                image.success(contentResolver.openInputStream(picked)!!.use { it.readBytes() })
+            } catch (e: Exception) {
+                image.error("IMAGE", e.message, null)
+            } catch (e: OutOfMemoryError) {
+                image.error("IMAGE", "too large", null)
+            }
+            return
+        }
         if (requestCode != PICK_REQUEST) {
             super.onActivityResult(requestCode, resultCode, data)
             return
@@ -294,5 +338,6 @@ class MainActivity : FlutterActivity() {
     private companion object {
         const val NOTIFICATION_REQUEST = 10
         const val PICK_REQUEST = 11
+        const val IMAGE_REQUEST = 12
     }
 }

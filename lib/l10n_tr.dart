@@ -1,5 +1,13 @@
 /// ترجمة الواجهة (tr). المفتاح هو النص العربي.
 const trStrings = <String, String>{
+  'بطاقات الأدعية': 'Dua kartları',
+  'صمّم وشارك': 'Tasarla ve paylaş',
+  'صورة من الهاتف': 'Telefondan fotoğraf',
+  'نص البطاقة': 'Kart metni',
+  'إطار': 'Çerçeve',
+  'فاصل': 'Ayraç',
+  'مشاركة': 'Paylaş',
+  'تعذّر تنفيذ العملية': 'Bir hata oluştu',
   'تم النسخ': 'Kopyalandı',
   'الأدعية': 'Dualar',
   'الختمة': 'Hatim',

@@ -79,6 +79,16 @@
             </intent-filter>
         </receiver>
 
+        <provider
+            android:name=".CardProvider"
+            android:authorities="${applicationId}.cards"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/card_paths"/>
+        </provider>
+
         <meta-data android:name="flutterEmbedding" android:value="2"/>
     </application>
 </manifest>
