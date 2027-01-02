@@ -23,6 +23,7 @@ object PrayerScheduler {
 
     fun scheduleNext(context: Context) {
         cancelCityAlarm(context)
+        PrayerWidget.updateAll(context)
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         // الرمز نفسه دائماً، فيستبدل المنبه الجديد المنبه القديم.
         val intent = Intent(context, PrayerAlarmReceiver::class.java)

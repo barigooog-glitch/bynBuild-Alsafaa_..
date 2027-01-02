@@ -13,6 +13,8 @@ import 'qibla_page.dart';
 import 'quran_page.dart';
 import 'events/news_ticker.dart';
 import 'extras.dart';
+import 'hajj/hajj_page.dart';
+import 'khatma/khatma_page.dart';
 import 'prayer_list.dart';
 import 'library/library_page.dart';
 import 'settings_page.dart';
@@ -441,6 +443,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ),
         Row(
           children: [
+            tile('الختمة', 'وردك اليومي', icon(Icons.auto_stories),
+                () => _open(const KhatmaPage())),
+            tile('دليل الحج والعمرة', 'خطوة بخطوة', icon(Icons.map_outlined),
+                () => _open(const HajjPage())),
             tile('مساعد الصفا AI', 'اسأل عن تفسير', icon(Icons.auto_awesome),
                 () => _open(const AiChatScreen())),
           ],
